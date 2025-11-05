@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Proveedores - Producción</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores" class="active">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Navegación del módulo de producción -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="/admin/produccion/proveedores" class="btn-admin" style="background: #FFD700; color: #8B4513; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🏭 Proveedores</a>
+                <a href="/admin/produccion/insumos" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🧴 Insumos</a>
+                <a href="/admin/produccion/lotes" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📦 Lotes</a>
+                <a href="/admin/produccion/recetas" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📑 Recetas</a>
+                <a href="/admin/produccion/producciones" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">⚙️ Producciones</a>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>🏭 Gestión de Proveedores</h1>
+            <a href="/admin/produccion/proveedores/nuevo" class="btn btn-primary">+ Nuevo Proveedor</a>
+        </div>
+
+        <div th:if="${success != null}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f5f5f5;">
+                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Nombre</th>
+                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Identificación</th>
+                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Tipo</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Calificación</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Estado</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="proveedor : ${proveedores}" style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px;" th:text="${proveedor.nombre}"></td>
+                        <td style="padding: 12px;" th:text="${proveedor.numeroIdentificacion}"></td>
+                        <td style="padding: 12px;" th:text="${proveedor.tipoProveedor.descripcion}"></td>
+                        <td style="padding: 12px; text-align: center;">
+                            <span th:each="i : ${#numbers.sequence(1, 5)}" 
+                                  th:style="${i <= proveedor.calificacion} ? 'color: #ffc107;' : 'color: #ddd;'">⭐</span>
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            <span th:if="${proveedor.estado.name() == 'ACTIVO'}" 
+                                  style="background: #4caf50; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem;">Activo</span>
+                            <span th:if="${proveedor.estado.name() == 'INACTIVO'}" 
+                                  style="background: #999; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem;">Inactivo</span>
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            <a th:href="@{/admin/produccion/proveedores/editar/{id}(id=${proveedor.id})}" 
+                               class="btn btn-sm" style="margin-right: 5px;">Editar</a>
+                            <form th:action="@{/admin/produccion/proveedores/eliminar/{id}(id=${proveedor.id})}" 
+                                  method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" 
+                                        onclick="return confirm('¿Está seguro de eliminar este proveedor?')">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Términos y Condiciones - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/">Inicio</a>
+                <a href="/productos">Catálogo</a>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="max-width: 900px; margin: 0 auto;">
+            <h1>Términos y Condiciones</h1>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Última actualización: Enero 2025</p>
+
+            <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); line-height: 1.8;">
+                <h2>1. Aceptación de los Términos</h2>
+                <p>Al acceder y utilizar este sitio web, usted acepta cumplir con estos términos y condiciones.</p>
+
+                <h2>2. Uso del Sitio</h2>
+                <p>Usted se compromete a:</p>
+                <ul>
+                    <li>Utilizar el sitio de manera legal y apropiada</li>
+                    <li>No realizar actividades fraudulentas</li>
+                    <li>Proporcionar información veraz y precisa</li>
+                    <li>Respetar los derechos de propiedad intelectual</li>
+                </ul>
+
+                <h2>3. Pedidos y Pagos</h2>
+                <p>Los pedidos están sujetos a disponibilidad de stock. Todos los precios están en pesos colombianos (COP). Los pagos se procesan de forma segura a través de nuestros sistemas de pago asociados.</p>
+
+                <h2>4. Envíos y Entregas</h2>
+                <p>Los tiempos de entrega son estimados y pueden variar según la ubicación y el servicio de domicilio seleccionado. No nos hacemos responsables por retrasos causados por terceros.</p>
+
+                <h2>5. Devoluciones y Reembolsos</h2>
+                <p>Las devoluciones se aceptan dentro de los primeros 7 días después de la entrega, siempre que el producto esté en condiciones originales. Los reembolsos se procesarán según nuestra política de devoluciones.</p>
+
+                <h2>6. Propiedad Intelectual</h2>
+                <p>Todo el contenido de este sitio web, incluyendo textos, imágenes, logos y diseños, es propiedad de ColombiArepas y está protegido por leyes de propiedad intelectual.</p>
+
+                <h2>7. Limitación de Responsabilidad</h2>
+                <p>ColombiArepas no será responsable por daños indirectos, incidentales o consecuentes derivados del uso de este sitio web o de nuestros productos.</p>
+
+                <h2>8. Modificaciones</h2>
+                <p>Nos reservamos el derecho de modificar estos términos en cualquier momento. Las modificaciones entrarán en vigor al ser publicadas en este sitio.</p>
+
+                <h2>9. Contacto</h2>
+                <p>Para consultas sobre estos términos, contáctenos en: <strong>info@colombiarepas.com</strong></p>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="/" class="btn btn-secondary">Volver al Inicio</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

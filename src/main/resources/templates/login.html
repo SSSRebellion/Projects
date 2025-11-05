@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/form-validation.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/productos">Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Iniciar Sesión</h1>
+
+        <div th:if="${param.logout}" class="alert alert-success">
+            Has cerrado sesión correctamente.
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-error">
+            Email o contraseña incorrectos.
+        </div>
+
+        <!-- Mensaje cuando se requiere acceso para comprar -->
+        <div th:if="${mensajeLogin != null and !#strings.isEmpty(mensajeLogin)}" 
+             class="alert alert-info" 
+             style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 25px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);">
+            <div style="text-align: center;">
+                <div style="font-size: 3em; margin-bottom: 15px;">🛒</div>
+                <strong style="font-size: 1.3em; display: block; margin-bottom: 15px; font-weight: 600;">
+                    Acceso Requerido para Continuar
+                </strong>
+                <p style="margin: 0 0 12px 0; font-size: 1.05em; line-height: 1.7; font-weight: 500;" th:text="${mensajeLogin}"></p>
+                <p style="margin: 10px 0 0 0; font-size: 0.95em; opacity: 0.95; line-height: 1.6;">
+                    Por favor, inicia sesión o crea una cuenta para poder seguir comprando nuestras deliciosas arepas colombianas.
+                </p>
+            </div>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="auth-form">
+            <div class="form-group">
+                <label for="username">Email:</label>
+                <input type="email" id="username" name="username" required autofocus placeholder="tu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña:</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Ingresar</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <p style="margin-bottom: 0.75rem;">
+                <a href="/forgot-password" style="color: var(--primary-color); font-weight: 500;">¿Olvidaste tu contraseña?</a>
+            </p>
+            <p>
+                ¿No tienes cuenta? <a href="/register" style="color: var(--primary-color); font-weight: 500;">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

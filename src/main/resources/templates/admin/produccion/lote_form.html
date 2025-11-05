@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo Lote de Insumo</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/produccion/lotes">📦 Producción</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>📦 Nuevo Lote de Insumo</h1>
+
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/admin/produccion/lotes/guardar}" method="post" 
+              style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 800px;">
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Insumo *</label>
+                <select name="insumoId" required class="form-control" id="insumoSelect">
+                    <option value="">-- Seleccione un insumo --</option>
+                    <option th:each="insumo : ${insumos}" 
+                            th:value="${insumo.id}" 
+                            th:text="${insumo.nombre + ' (' + insumo.unidad.descripcion + ')'}"
+                            th:selected="${insumoSeleccionado != null && insumoSeleccionado.id == insumo.id}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Proveedor *</label>
+                <select name="proveedorId" required class="form-control">
+                    <option value="">-- Seleccione un proveedor --</option>
+                    <option th:each="proveedor : ${proveedores}" 
+                            th:value="${proveedor.id}" 
+                            th:text="${proveedor.nombre}">
+                    </option>
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label>Cantidad Inicial *</label>
+                    <input type="number" name="cantidadInicial" step="0.01" min="0" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Costo Unitario *</label>
+                    <input type="number" name="costoUnitario" step="0.01" min="0" required class="form-control">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label>Fecha de Compra *</label>
+                    <input type="date" name="fechaCompra" required class="form-control" 
+                           th:value="${#temporals.format(T(java.time.LocalDate).now(), 'yyyy-MM-dd')}">
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Vencimiento (solo si es perecedero)</label>
+                    <input type="date" name="fechaVencimiento" class="form-control" id="fechaVencimiento">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 30px;">
+                <label>Número de Lote</label>
+                <input type="text" name="numeroLote" class="form-control" placeholder="Opcional">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary">Guardar Lote</button>
+                <a href="/admin/produccion/lotes" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+
+        <script>
+            // Mostrar/ocultar fecha de vencimiento según si el insumo es perecedero
+            document.getElementById('insumoSelect')?.addEventListener('change', function() {
+                const insumoId = this.value;
+                if (insumoId) {
+                    // Aquí podrías hacer una petición AJAX para verificar si es perecedero
+                    // Por ahora, siempre mostramos el campo
+                }
+            });
+        </script>
+    </div>
+</body>
+</html>
+
+
+

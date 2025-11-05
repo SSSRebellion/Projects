@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar Lote - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/reportes">Dashboard</a>
+                <a href="/admin/inventario">Inventario</a>
+                <a href="/productos/admin/lista">Productos</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>➕ Agregar Nuevo Lote</h1>
+
+        <div th:if="${error != null || param.error != null}" class="alert alert-error">
+            <span th:text="${error != null ? error : param.error[0]}"></span>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <a href="/admin/inventario" class="btn">← Volver a Inventario</a>
+        </div>
+
+        <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h3>Producto: <span th:text="${producto.nombre}"></span></h3>
+            <p>Stock actual: <strong th:text="${producto.stock != null ? producto.stock : 0}"></strong> unidades</p>
+        </div>
+
+        <form th:action="@{/admin/inventario/lote/guardar}" method="post" style="max-width: 600px;">
+            <input type="hidden" name="productoId" th:value="${producto.id}">
+
+            <div class="form-group">
+                <label>Número de Lote * (debe ser único)</label>
+                <input type="text" name="numeroLote" required 
+                       placeholder="Ej: LOTE-2025-001"
+                       pattern="[A-Za-z0-9\-]+"
+                       title="Solo letras, números y guiones">
+            </div>
+
+            <div class="form-group">
+                <label>Cantidad *</label>
+                <input type="number" name="cantidad" required 
+                       min="1" 
+                       placeholder="Cantidad de unidades en este lote">
+            </div>
+
+            <div class="form-group">
+                <label>Fecha de Vencimiento *</label>
+                <input type="date" name="fechaVencimientoStr" required 
+                       min="2025-01-01">
+                <small style="color: #666;">Formato: YYYY-MM-DD</small>
+            </div>
+
+            <div class="form-group">
+                <label>Notas (opcional)</label>
+                <textarea name="notas" rows="3" 
+                          placeholder="Información adicional sobre este lote"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-confirmar">Guardar Lote</button>
+                <a href="/admin/inventario" class="btn">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+

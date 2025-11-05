@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Nueva Categoría</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<h1>Nueva Categoría</h1>
+
+<form th:action="@{/categorias/admin/guardar}" th:object="${categoria}" method="post">
+
+    <label>Nombre:</label>
+    <input type="text" th:field="*{nombre}" required>
+
+    <button type="submit" class="btn">Guardar</button>
+</form>
+
+</body>
+</html>

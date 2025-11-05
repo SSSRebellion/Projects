@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            
+            <!-- Menú de Navegación -->
+            <nav class="nav-menu">
+                <a href="/">Inicio</a>
+                <a href="/productos">Catálogo</a>
+                <a href="/mis-pedidos" class="nav-catalog-link">Mis Pedidos</a>
+            </nav>
+            
+            <!-- Iconos y Acciones -->
+            <div class="nav-icons">
+                <span sec:authorize="isAuthenticated()">
+                    <a href="/carrito" class="nav-icon cart-link">
+                        🛒
+                        <span class="cart-badge" id="cartBadge" style="display: none;"></span>
+                    </a>
+                    <a href="/favoritos" class="favorites">
+                        Favoritos ❤️
+                    </a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                    <span sec:authorize="hasAuthority('ROLE_ADMIN')">
+                        <a href="/admin/reportes" class="btn-admin">Administrador</a>
+                    </span>
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-logout">Cerrar Sesión</button>
+                    </form>
+                </span>
+                <span sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="nav-link">Iniciar Sesión</a>
+                    <a href="/register" class="nav-link">Registrarse</a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="order-hero-section">
+        <div class="order-hero-content">
+            <h1 class="order-hero-title">Mis Pedidos</h1>
+            <p class="order-hero-subtitle">Historial de todas tus compras</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div th:if="${pedidos == null || #lists.isEmpty(pedidos)}" class="empty-state">
+            <h2>📦 No tienes pedidos aún</h2>
+            <p>Cuando realices tu primera compra, aparecerá aquí.</p>
+            <a href="/productos" class="btn btn-primary">Ver Catálogo</a>
+        </div>
+
+        <div th:if="${pedidos != null && !#lists.isEmpty(pedidos)}">
+            <div class="orders-summary">
+                <p class="total-orders">Total de pedidos: <strong th:text="${#lists.size(pedidos)}"></strong></p>
+            </div>
+
+            <div class="orders-list">
+                <div th:each="pedido : ${pedidos}" class="order-card">
+                    <div class="order-card-header">
+                        <div class="order-number">
+                            <h3>Pedido #<span th:text="${pedido.id}"></span></h3>
+                            <span class="order-date" th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                        <div class="order-status-badges">
+                            <span th:if="${pedido.estadoPago == 'Aprobado'}" 
+                                  class="status-badge status-approved">✅ Pago Aprobado</span>
+                            <span th:if="${pedido.estadoPago == 'Pendiente'}" 
+                                  class="status-badge status-pending">⏳ Pago Pendiente</span>
+                            <span th:if="${pedido.estadoPago == 'Rechazado'}" 
+                                  class="status-badge status-rejected">❌ Pago Rechazado</span>
+                            
+                            <span th:if="${pedido.estadoPedido == 'Confirmado por Cliente'}" 
+                                  class="status-badge status-confirmed">✅ Confirmado</span>
+                            <span th:if="${pedido.estadoPedido == 'Entregado'}" 
+                                  class="status-badge status-delivered">📦 Entregado</span>
+                            <span th:if="${pedido.estadoPedido == 'En preparación'}" 
+                                  class="status-badge status-preparing">🚚 En preparación</span>
+                            <span th:if="${pedido.estadoPedido == 'Enviado'}" 
+                                  class="status-badge status-shipped">🚚 Enviado</span>
+                        </div>
+                    </div>
+
+                    <div class="order-card-body">
+                        <!-- Información de Pago -->
+                        <div class="order-info-section">
+                            <h4>💳 Información de Pago</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <strong>Método:</strong> <span th:text="${pedido.metodoPago != null ? pedido.metodoPago : 'N/A'}"></span>
+                                </div>
+                                <div th:if="${pedido.banco != null && !pedido.banco.isEmpty()}" class="info-item">
+                                    <strong>Banco:</strong> <span th:text="${pedido.banco}"></span>
+                                </div>
+                                <div th:if="${pedido.numeroTarjeta != null && !pedido.numeroTarjeta.isEmpty()}" class="info-item">
+                                    <strong>Tipo de Tarjeta:</strong> <span th:text="${pedido.tipoTarjeta != null && !pedido.tipoTarjeta.isEmpty() ? pedido.tipoTarjeta : 'N/A'}"></span>
+                                </div>
+                                <div th:if="${pedido.numeroTarjeta != null && !pedido.numeroTarjeta.isEmpty()}" class="info-item">
+                                    <strong>Tarjeta:</strong> 
+                                    <code style="background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-family: monospace;" 
+                                          th:text="${pedido.numeroTarjeta}"></code>
+                                </div>
+                                <div th:if="${pedido.referenciaPago != null}" class="info-item">
+                                    <strong>Referencia:</strong> 
+                                    <code style="background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-weight: bold;" 
+                                          th:text="${pedido.referenciaPago}"></code>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Total:</strong> 
+                                    <span class="order-total">$<span th:text="${#numbers.formatDecimal(pedido.total, 0, 'POINT', 0, 'POINT')}"></span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información de Entrega -->
+                        <div th:if="${pedido.direccion != null}" class="order-info-section">
+                            <h4>🚚 Información de Entrega</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <strong>Dirección:</strong> <span th:text="${pedido.direccion}"></span>
+                                </div>
+                                <div th:if="${pedido.apartamento != null && !pedido.apartamento.isEmpty()}" class="info-item">
+                                    <strong>Apartamento/Oficina:</strong> <span th:text="${pedido.apartamento}"></span>
+                                </div>
+                                <div th:if="${pedido.barrio != null && !pedido.barrio.isEmpty()}" class="info-item">
+                                    <strong>Barrio:</strong> <span th:text="${pedido.barrio}"></span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Ciudad:</strong> <span th:text="${pedido.ciudad != null ? pedido.ciudad : 'N/A'}"></span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Teléfono:</strong> <span th:text="${pedido.telefono != null ? pedido.telefono : 'N/A'}"></span>
+                                </div>
+                                <div th:if="${pedido.servicioDomicilio != null && !pedido.servicioDomicilio.isEmpty()}" class="info-item">
+                                    <strong>Servicio:</strong> <span th:text="${pedido.servicioDomicilio}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Productos -->
+                        <div class="order-info-section">
+                            <h4>🛒 Productos</h4>
+                            <table class="order-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Cantidad</th>
+                                        <th>Precio Unit.</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${pedido.items}">
+                                        <td th:text="${item.producto.nombre}"></td>
+                                        <td class="text-center" th:text="${item.cantidad}"></td>
+                                        <td class="text-right">$<span th:text="${#numbers.formatDecimal(item.producto.precio, 0, 'POINT', 0, 'POINT')}"></span></td>
+                                        <td class="text-right">$<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'POINT')}"></span></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="order-total-row">
+                                        <td colspan="3" class="text-right"><strong>Total:</strong></td>
+                                        <td class="text-right">
+                                            <strong>$<span th:text="${#numbers.formatDecimal(pedido.total, 0, 'POINT', 0, 'POINT')}"></span></strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="order-actions">
+                            <a th:href="@{/pedido/descargar-factura/{id}(id=${pedido.id})}" 
+                               class="btn btn-primary">📄 Descargar Factura</a>
+                            
+                            <!-- Botón de confirmar recepción (solo si está entregado y no confirmado) -->
+                            <form th:if="${pedido.estadoPedido == 'Entregado' && !pedido.confirmadoPorCliente}" 
+                                  th:action="@{/pedido/confirmar-recepcion/{id}(id=${pedido.id})}" 
+                                  method="post" 
+                                  style="display: inline-block; margin-left: 10px;"
+                                  onsubmit="return confirm('¿Confirmas que recibiste tu pedido correctamente?');">
+                                <button type="submit" class="btn" 
+                                        style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                                    ✅ Confirmar Recepción
+                                </button>
+                            </form>
+                            
+                            <!-- Mensaje si ya está confirmado -->
+                            <div th:if="${pedido.confirmadoPorCliente}" 
+                                 style="display: inline-block; margin-left: 10px; padding: 10px 15px; background: #e8f5e9; border-radius: 6px; color: #2e7d32; font-weight: 600;">
+                                ✅ Confirmado el <span th:text="${pedido.fechaConfirmacion != null ? #temporals.format(pedido.fechaConfirmacion, 'dd/MM/yyyy HH:mm') : ''}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .orders-summary {
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .total-orders {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .order-card-header {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .order-number h3 {
+            margin: 0;
+            color: #8B4513;
+            font-size: 1.5rem;
+        }
+
+        .order-date {
+            color: #5a5a5a;
+            font-size: 0.9rem;
+        }
+
+        .order-status-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-approved {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .status-rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-delivered {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-preparing {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .status-shipped {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .status-confirmed {
+            background: #c8e6c9;
+            color: #1b5e20;
+            font-weight: 700;
+        }
+
+        .order-card-body {
+            padding: 25px;
+        }
+
+        .order-info-section {
+            margin-bottom: 25px;
+        }
+
+        .order-info-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .order-info-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #FFA500;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .info-item strong {
+            color: #555;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .order-total {
+            font-size: 1.2rem;
+            color: #FF8C00;
+            font-weight: bold;
+        }
+
+        .order-items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .order-items-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .order-items-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .order-items-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .order-total-row {
+            background: #fff9e6;
+            font-weight: bold;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .order-actions {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        @media (max-width: 768px) {
+            .order-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-items-table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</body>
+</html>
+

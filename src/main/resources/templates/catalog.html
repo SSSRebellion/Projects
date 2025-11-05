@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Completo - ColombiArepas</title>
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/cart-toast.js}" defer></script>
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+    <script th:src="@{/js/favorites.js}" defer></script>
+    <script th:inline="javascript">
+        // Pasar datos del producto agregado al JavaScript
+        window.productoAgregadoData = {
+            nombre: /*[[${productoAgregado != null ? productoAgregado.nombre : null}]]*/ null,
+            cantidad: /*[[${cantidadAgregada != null ? cantidadAgregada : 1}]]*/ 1
+        };
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img catalog-nav-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text catalog-logo-text">ColombiArepas</span>
+            </a>
+            
+            <!-- Botón hamburguesa para móvil -->
+            <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon">☰</span>
+            </button>
+            
+            <!-- Menú colapsable -->
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <!-- Menú de Navegación -->
+                <nav class="nav-menu">
+                <a href="/">Inicio</a>
+                <a href="/productos" class="nav-catalog-link">Catálogo</a>
+                <span sec:authorize="isAuthenticated()">
+                    <a href="/mis-pedidos">Mis Pedidos</a>
+                </span>
+            </nav>
+            
+            <!-- Iconos y Acciones -->
+            <div class="nav-icons">
+                <span sec:authorize="isAuthenticated()">
+                    <a href="/carrito" class="nav-icon cart-link">
+                        🛒
+                        <span class="cart-badge" id="cartBadge" style="display: none;"></span>
+                    </a>
+                    <a href="/favoritos" class="favorites">
+                        Favoritos ❤️
+                    </a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                    <span sec:authorize="hasAuthority('ROLE_ADMIN')">
+                        <a href="/admin/reportes" class="btn-admin">Administrador</a>
+                    </span>
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-logout">Cerrar Sesión</button>
+                    </form>
+                </span>
+                <span sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="btn btn-login">Iniciar Sesión</a>
+                    <a href="/register" class="btn btn-register">Registrarse</a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="catalog-header">
+            <div class="catalog-header-content">
+                <h1>Catálogo Completo</h1>
+                <p class="catalog-brand">ColombiArepas</p>
+            </div>
+        </div>
+
+        <!-- Búsqueda y Filtros -->
+        <div class="search-filters-section" style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+            <form method="get" action="/productos" class="search-filters-form">
+                <!-- Barra de búsqueda -->
+                <div class="search-bar" style="margin-bottom: 1.5rem;">
+                    <div style="position: relative; max-width: 600px; margin: 0 auto;">
+                        <input type="text" 
+                               name="search" 
+                               th:value="${searchQuery}"
+                               placeholder="🔍 Buscar productos por nombre o descripción..."
+                               class="search-input"
+                               style="width: 100%; padding: 0.875rem 3rem 0.875rem 1.25rem; border-radius: 50px; border: 2px solid var(--border-color); font-size: 1rem; transition: var(--transition);">
+                        <button type="submit" 
+                                class="search-button"
+                                style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: var(--primary-color); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);">
+                            🔍
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div class="filters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                    <div class="filter-group">
+                        <label style="display: block; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-primary);">Categoría:</label>
+                        <select name="categoria" 
+                                class="filter-select"
+                                style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color);">
+                            <option value="">Todas las categorías</option>
+                            <option th:each="cat : ${categorias}" 
+                                    th:value="${cat.id}" 
+                                    th:text="${cat.nombre}"
+                                    th:selected="${selectedCategoria != null && selectedCategoria == cat.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label style="display: block; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-primary);">Precio Mínimo:</label>
+                        <input type="number" 
+                               name="precioMin" 
+                               th:value="${precioMin}"
+                               placeholder="0"
+                               min="0"
+                               step="100"
+                               class="filter-input"
+                               style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color);">
+                    </div>
+
+                    <div class="filter-group">
+                        <label style="display: block; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-primary);">Precio Máximo:</label>
+                        <input type="number" 
+                               name="precioMax" 
+                               th:value="${precioMax}"
+                               placeholder="100000"
+                               min="0"
+                               step="100"
+                               class="filter-input"
+                               style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color);">
+                    </div>
+
+                    <div class="filter-group">
+                        <label style="display: block; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-primary);">Ordenar por:</label>
+                        <select name="sortBy" 
+                                class="filter-select"
+                                style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color);">
+                            <option value="">Sin ordenar</option>
+                            <option value="precio-asc" th:selected="${sortBy == 'precio-asc'}">Precio: Menor a Mayor</option>
+                            <option value="precio-desc" th:selected="${sortBy == 'precio-desc'}">Precio: Mayor a Menor</option>
+                            <option value="nombre-asc" th:selected="${sortBy == 'nombre-asc'}">Nombre: A-Z</option>
+                            <option value="nombre-desc" th:selected="${sortBy == 'nombre-desc'}">Nombre: Z-A</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button type="submit" class="btn btn-primary">Aplicar Filtros</button>
+                    <a href="/productos" class="btn btn-secondary">Limpiar Filtros</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Resultados de búsqueda -->
+        <div th:if="${searchQuery != null && !searchQuery.isEmpty()}" 
+             style="margin-bottom: 1rem; padding: 1rem; background: var(--bg-light); border-radius: var(--radius-sm);">
+            <p style="margin: 0; color: var(--text-secondary);">
+                <strong>Resultados para:</strong> "<span th:text="${searchQuery}"></span>" 
+                (<span th:text="${#lists.size(productos)}"></span> producto(s) encontrado(s))
+            </p>
+        </div>
+
+        <div class="row g-4" th:if="${productos != null && !#lists.isEmpty(productos)}">
+            <div class="col-12 col-md-6 col-lg-3" th:each="producto : ${productos}" th:attr="data-producto-id=${producto.id}">
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <img th:src="@{/images/{img}(img=${producto.imagen})}" 
+                             th:alt="${producto.nombre}"
+                             class="img-fluid"
+                             onerror="this.src='https://via.placeholder.com/300x200?text=Producto'">
+                        <!-- Botón de favorito -->
+                        <button sec:authorize="isAuthenticated()" 
+                                class="favorite-btn" 
+                                th:data-producto-id="${producto.id}"
+                                onclick="toggleFavorite(this, event)"
+                                title="Agregar a favoritos">
+                            <span class="favorite-icon">🤍</span>
+                        </button>
+                    </div>
+                    <div class="product-card-content">
+                        <h4 th:text="${producto.nombre}"></h4>
+                        <p class="product-description" th:text="${producto.descripcion}"></p>
+                        <div class="product-info">
+                            <strong class="price">$<span th:text="${#numbers.formatDecimal(producto.precio, 0, 'POINT', 0, 'POINT')}"></span></strong>
+                            <!-- Stock solo visible para ADMIN -->
+                            <span sec:authorize="hasAuthority('ROLE_ADMIN')" 
+                                  class="stock" 
+                                  th:classappend="${producto.stock < 10 ? 'low-stock' : ''}"
+                                  th:text="'Stock: ' + ${producto.stock}"></span>
+                        </div>
+                        <a th:href="@{/productos/{id}(id=${producto.id})}" class="btn btn-product">Ver Detalles</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${productos == null || #lists.isEmpty(productos)}" class="empty-state">
+            <p>No hay productos disponibles en este momento.</p>
+            <a href="/" class="btn">Volver al Inicio</a>
+        </div>
+
+        <div class="catalog-footer-actions">
+            <a href="/" class="btn btn-secondary btn-large">
+                <span>←</span>
+                <span>Volver al Inicio</span>
+            </a>
+        </div>
+    </div>
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

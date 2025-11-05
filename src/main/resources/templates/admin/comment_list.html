@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comentarios - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin" class="active">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>💬 Gestión de Comentarios</h1>
+
+        <table th:if="${comentarios != null && !#lists.isEmpty(comentarios)}">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Producto</th>
+                    <th>Comentario</th>
+                    <th>Fecha</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="comentario : ${comentarios}">
+                    <td th:text="${comentario.usuario.nombre}"></td>
+                    <td th:text="${comentario.producto.nombre}"></td>
+                    <td th:text="${comentario.texto}"></td>
+                    <td th:text="${#temporals.format(comentario.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td>
+                        <a th:href="@{/comentarios/admin/eliminar/{id}(id=${comentario.id})}" 
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('¿Estás seguro de eliminar este comentario?')">Eliminar</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${comentarios == null || #lists.isEmpty(comentarios)}" class="empty-state">
+            <p>No hay comentarios registrados.</p>
+        </div>
+    </div>
+</body>
+</html>
+

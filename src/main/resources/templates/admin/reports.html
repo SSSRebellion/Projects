@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Reportes - Admin</title>
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/admin-notifications.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/admin/reportes" class="active">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="margin: 0;">📊 Dashboard Administrativo</h1>
+                <p style="color: var(--text-secondary); margin-top: 0.5rem;">Panel de control y análisis completo</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="/admin/inventario" class="btn btn-secondary" style="text-decoration: none;">
+                    📦 Gestión de Inventario
+                </a>
+                <a href="/admin/produccion/proveedores" class="btn btn-secondary" style="text-decoration: none;">
+                    🏭 Módulo de Producción
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Panel de Notificaciones -->
+        <div th:if="${notificaciones != null && notificaciones.tieneAlertas}" 
+             style="background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%); 
+                    border-left: 4px solid #ffc107; 
+                    padding: 1.5rem; 
+                    border-radius: var(--radius-lg); 
+                    box-shadow: var(--shadow-md);
+                    margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem; color: #856404;">
+                        🔔 Notificaciones
+                        <span style="background: #ffc107; color: white; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.875rem; font-weight: 600;" 
+                              th:text="${contadorNotificaciones}"></span>
+                    </h2>
+                    <p style="margin: 0; color: #856404; font-size: 0.9rem;">
+                        Tienes <strong th:text="${contadorNotificaciones}"></strong> notificación(es) que requieren tu atención
+                    </p>
+                </div>
+                <button onclick="document.getElementById('notificaciones-detalle').style.display = 
+                                 document.getElementById('notificaciones-detalle').style.display === 'none' ? 'block' : 'none';" 
+                        class="btn btn-secondary" 
+                        style="background: white; border: 1px solid #ffc107;">
+                    <span id="toggle-notif-text">Ver Detalles</span>
+                </button>
+            </div>
+            
+            <div id="notificaciones-detalle" style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid rgba(133, 100, 4, 0.2);">
+                <div style="display: grid; gap: 1rem;">
+                    <div th:each="alerta : ${notificaciones.alertas}" 
+                         th:class="${alerta.prioridad == 'alta' ? 'notif-alerta-alta' : 'notif-alerta-media'}"
+                         style="padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 0.5rem;">
+                        <div style="display: flex; align-items: start; gap: 1rem;">
+                            <div style="font-size: 2rem;" th:text="${alerta.icono}"></div>
+                            <div style="flex: 1;">
+                                <h4 style="margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                                    <span th:text="${alerta.titulo}"></span>
+                                    <span th:class="${alerta.prioridad == 'alta' ? 'notif-badge-alta' : 'notif-badge-media'}"
+                                          style="color: white; padding: 0.125rem 0.5rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600;" 
+                                          th:text="${alerta.prioridad == 'alta' ? 'ALTA' : 'MEDIA'}"></span>
+                                </h4>
+                                <p style="margin: 0 0 0.75rem 0; color: #333;" th:text="${alerta.mensaje}"></p>
+                                <a th:href="${alerta.url}" 
+                                   class="btn btn-sm" 
+                                   th:class="${alerta.prioridad == 'alta' ? 'btn-notif-alta' : 'btn-notif-media'}"
+                                   style="color: white; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; display: inline-block;">
+                                    Ver Detalles →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjetas de Estadísticas de Producción -->
+        <div th:if="${totalInsumosStockBajo != null || totalLotesPorVencer != null || mejorProveedor != null}" 
+             style="margin-bottom: 30px;">
+            <h2 style="margin-bottom: 20px; color: var(--text-primary);">🏭 Métricas de Producción</h2>
+            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <!-- Insumos con Stock Bajo -->
+                <div class="stat-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #ff9800;">
+                    <h3 style="margin: 0 0 10px 0; color: #666; font-size: 0.9rem; font-weight: 600;">🧴 Insumos con Stock Bajo</h3>
+                    <div class="stat-value" style="font-size: 2rem; font-weight: 800; color: #ff9800; margin: 10px 0;">
+                        <span th:text="${totalInsumosStockBajo != null ? totalInsumosStockBajo : 0}"></span>
+                    </div>
+                    <small style="color: #999;">
+                        <a th:href="@{/admin/produccion/insumos}" style="color: #ff9800; text-decoration: none;">
+                            Ver detalle →
+                        </a>
+                    </small>
+                </div>
+
+                <!-- Lotes Próximos a Vencer -->
+                <div class="stat-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #ffc107;">
+                    <h3 style="margin: 0 0 10px 0; color: #666; font-size: 0.9rem; font-weight: 600;">📦 Lotes por Vencer (< 30 días)</h3>
+                    <div class="stat-value" style="font-size: 2rem; font-weight: 800; color: #ffc107; margin: 10px 0;">
+                        <span th:text="${totalLotesPorVencer != null ? totalLotesPorVencer : 0}"></span>
+                    </div>
+                    <small style="color: #999;">
+                        <a th:href="@{/admin/produccion/lotes}" style="color: #ffc107; text-decoration: none;">
+                            Ver detalle →
+                        </a>
+                    </small>
+                </div>
+
+                <!-- Mejor Proveedor -->
+                <div th:if="${mejorProveedor != null}" 
+                     class="stat-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #4caf50;">
+                    <h3 style="margin: 0 0 10px 0; color: #666; font-size: 0.9rem; font-weight: 600;">🏭 Mejor Proveedor</h3>
+                    <div class="stat-value" style="font-size: 1.2rem; font-weight: 700; color: #333; margin: 10px 0;">
+                        <span th:text="${mejorProveedor.nombre}"></span>
+                    </div>
+                    <small style="color: #999;">
+                        Calificación: 
+                        <span th:each="i : ${#numbers.sequence(1, 5)}" 
+                              th:style="${i <= mejorProveedor.calificacion} ? 'color: #ffc107;' : 'color: #ddd;'">⭐</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Reporte Financiero -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 2rem; color: white;">
+            <h2 style="margin-top: 0; margin-bottom: 1rem; color: white;">📊 Reporte Financiero Completo</h2>
+            <p style="color: rgba(255,255,255,0.9); margin-bottom: 1.5rem;">
+                Genera un reporte financiero detallado en Excel con ventas, costos, utilidades y márgenes por producto.
+            </p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+                <div style="flex: 1; min-width: 200px;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Seleccionar Período:</label>
+                    <select id="periodoSelect" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: none; font-size: 1rem;">
+                        <option value="todo">Todo el tiempo</option>
+                        <option value="dia">Hoy</option>
+                        <option value="semana">Esta semana</option>
+                        <option value="mes">Este mes</option>
+                        <option value="año">Este año</option>
+                    </select>
+                </div>
+                <div id="fechaInputContainer" style="display: none; flex: 1; min-width: 200px;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Fecha:</label>
+                    <input type="date" id="fechaInput" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: none; font-size: 1rem;">
+                </div>
+                <div id="mesInputContainer" style="display: none; flex: 1; min-width: 200px;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Mes:</label>
+                    <select id="mesSelect" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: none; font-size: 1rem;">
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                </div>
+                <div id="añoInputContainer" style="display: none; flex: 1; min-width: 200px;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Año:</label>
+                    <input type="number" id="añoInput" min="2020" max="2030" value="2025" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: none; font-size: 1rem;">
+                </div>
+                <div>
+                    <button onclick="generarReporteExcel()" class="btn btn-primary" style="padding: 0.75rem 1.5rem; background: white; color: #667eea; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem;">
+                        📥 Generar Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjetas de Estadísticas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>💰 Ventas Totales</h3>
+                <p class="stat-value">$<span th:text="${#numbers.formatDecimal(totalVentas, 0, 'POINT', 0, 'POINT')}"></span></p>
+                <small>Total histórico</small>
+            </div>
+
+            <div class="stat-card">
+                <h3>💰 Ventas Hoy</h3>
+                <p class="stat-value">$<span th:text="${#numbers.formatDecimal(ventasHoy, 0, 'POINT', 0, 'POINT')}"></span></p>
+                <small><span th:text="${pedidosHoy}"></span> pedido(s)</small>
+            </div>
+
+            <div class="stat-card">
+                <h3>📊 Ventas Semana</h3>
+                <p class="stat-value">$<span th:text="${#numbers.formatDecimal(ventasSemana, 0, 'POINT', 0, 'POINT')}"></span></p>
+                <small><span th:text="${pedidosSemana}"></span> pedido(s) últimos 7 días</small>
+            </div>
+
+            <div class="stat-card">
+                <h3>📦 Total Pedidos</h3>
+                <p class="stat-value" th:text="${totalPedidos}"></p>
+                <small>Total histórico</small>
+            </div>
+
+            <div class="stat-card">
+                <h3>👥 Total Usuarios</h3>
+                <p class="stat-value" th:text="${totalUsuarios}"></p>
+                <small>Usuarios registrados</small>
+            </div>
+
+            <div class="stat-card" th:if="${stats != null}">
+                <h3>📦 Inventario Global</h3>
+                <p class="stat-value" th:text="${stats.totalInventario}"></p>
+                <small>Unidades totales</small>
+            </div>
+
+            <div class="stat-card" th:classappend="${stats != null and stats.productosBajoStock > 0 ? 'alert-card' : ''}" th:if="${stats != null}">
+                <h3>⚠️ Productos Bajo Stock</h3>
+                <p class="stat-value" th:text="${stats.productosBajoStock}"></p>
+                <small th:if="${stats.productosBajoStock > 0}">Requieren atención</small>
+            </div>
+
+            <div class="stat-card" th:classappend="${stats != null and stats.productosAgotados > 0 ? 'alert-card' : ''}" th:if="${stats != null}">
+                <h3>❌ Productos Agotados</h3>
+                <p class="stat-value" th:text="${stats.productosAgotados}"></p>
+                <small th:if="${stats.productosAgotados > 0}">Ocultos del catálogo</small>
+            </div>
+
+            <div class="stat-card" th:classappend="${stats != null and stats.lotesPorVencer > 0 ? 'alert-card' : ''}" th:if="${stats != null}">
+                <h3>⏰ Lotes por Vencer</h3>
+                <p class="stat-value" th:text="${stats.lotesPorVencer}"></p>
+                <small th:if="${stats.lotesPorVencer > 0}">Próximos 7 días</small>
+            </div>
+        </div>
+
+        <!-- Productos Más Vendidos -->
+        <div th:if="${topProductos != null && !#lists.isEmpty(topProductos)}" 
+             style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                🏆 Productos Más Vendidos (Últimos 30 días)
+            </h2>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: var(--bg-light); border-bottom: 2px solid var(--border-color);">
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">#</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Producto</th>
+                            <th style="padding: 1rem; text-align: center; font-weight: 600;">Cantidad Vendida</th>
+                            <th style="padding: 1rem; text-align: right; font-weight: 600;">Precio Unitario</th>
+                            <th style="padding: 1rem; text-align: right; font-weight: 600;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item, iterStat : ${topProductos}" 
+                            style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 1rem; font-weight: 600; color: var(--primary-color);" th:text="${iterStat.index + 1}"></td>
+                            <td style="padding: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                    <img th:if="${item.producto.imagen != null}" 
+                                         th:src="@{'/images/' + ${item.producto.imagen}}" 
+                                         style="width: 50px; height: 50px; object-fit: contain; border-radius: var(--radius-sm);">
+                                    <span th:text="${item.producto.nombre}"></span>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem; text-align: center; font-weight: 600;" th:text="${item.cantidadVendida}"></td>
+                            <td style="padding: 1rem; text-align: right;">
+                                $<span th:text="${#numbers.formatDecimal(item.producto.precio, 0, 'POINT', 0, 'POINT')}"></span>
+                            </td>
+                            <td style="padding: 1rem; text-align: right;">
+                                <a th:href="@{/productos/admin/editar/{id}(id=${item.producto.id})}" 
+                                   class="btn btn-sm" 
+                                   style="padding: 6px 12px; background: var(--primary-color); color: white; border-radius: 6px; text-decoration: none;">
+                                    Ver Detalle
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="charts-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin: 30px 0;">
+            <!-- Gráfico de Productos por Estado -->
+            <div class="chart-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3>Estado de Inventario</h3>
+                <canvas id="estadoChart"></canvas>
+            </div>
+
+            <!-- Gráfico de Productos por Categoría -->
+            <div class="chart-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3>Productos por Categoría</h3>
+                <canvas id="categoriaChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Alertas de Vencimiento -->
+        <div th:if="${lotesPorVencer != null && !#lists.isEmpty(lotesPorVencer)}" class="alert-section" style="margin-top: 30px;">
+            <h2>🔴 Alertas: Lotes Próximos a Vencer (< 7 días)</h2>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Número de Lote</th>
+                        <th>Cantidad</th>
+                        <th>Fecha Vencimiento</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="lote : ${lotesPorVencer}" class="low-stock-row">
+                        <td th:text="${lote.producto != null ? lote.producto.nombre : 'N/A'}"></td>
+                        <td th:text="${lote.numeroLote}"></td>
+                        <td th:text="${lote.cantidad != null ? lote.cantidad : 0}"></td>
+                        <td th:text="${lote.fechaVencimiento != null ? #temporals.format(lote.fechaVencimiento, 'dd/MM/yyyy') : '-'}"></td>
+                        <td>
+                            <a th:if="${lote.producto != null}" 
+                               th:href="@{/admin/inventario/lote/detalle/{id}(id=${lote.producto.id})}" 
+                               class="btn btn-sm">Ver Detalle</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Productos Bajo Stock -->
+        <div th:if="${productosBajoStock != null && !#lists.isEmpty(productosBajoStock)}" class="alert-section" style="margin-top: 30px;">
+            <h2>⚠️ Productos con Bajo Stock (≤ 20 unidades)</h2>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Stock Actual</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="producto : ${productosBajoStock}">
+                        <td th:text="${producto.nombre}"></td>
+                        <td>
+                            <span class="stock low-stock" th:text="${producto.stock}"></span>
+                        </td>
+                        <td>
+                            <span class="badge" th:text="${producto.estadoStock}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/productos/admin/editar/{id}(id=${producto.id})}" class="btn btn-sm">Actualizar</a>
+                            <a th:href="@{/admin/inventario/lote/nuevo/{id}(id=${producto.id})}" class="btn btn-sm">Agregar Lote</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Productos Agotados -->
+        <div th:if="${productosAgotados != null && !#lists.isEmpty(productosAgotados)}" class="alert-section" style="margin-top: 30px;">
+            <h2>❌ Productos Agotados (Ocultos del Catálogo)</h2>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="producto : ${productosAgotados}">
+                        <td th:text="${producto.nombre}"></td>
+                        <td>
+                            <span class="badge" style="background: #f44336; color: white; padding: 4px 8px; border-radius: 4px;" th:text="${producto.estadoStock}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/inventario/lote/nuevo/{id}(id=${producto.id})}" class="btn btn-sm">Agregar Stock</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Últimos Pedidos -->
+        <div class="orders-section" style="margin-top: 40px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #e0e0e0;">
+                <h2 style="margin: 0; color: #333; font-size: 1.5rem;">📋 Últimos Pedidos</h2>
+                <span style="color: #666; font-size: 0.9rem;" th:if="${pedidos != null && !#lists.isEmpty(pedidos)}">
+                    Mostrando <strong th:text="${#lists.size(pedidos)}"></strong> pedido(s) más reciente(s)
+                </span>
+            </div>
+            
+            <!-- Debug: Mostrar información -->
+            <div th:if="${pedidos != null}" style="margin-bottom: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; font-size: 0.85rem; color: #666;">
+                DEBUG: Lista de pedidos encontrada con <strong th:text="${#lists.size(pedidos)}"></strong> elemento(s)
+            </div>
+            
+            <div th:if="${pedidos != null and !#lists.isEmpty(pedidos)}" style="overflow-x: auto; display: block !important; visibility: visible !important;">
+                <table class="cart-table" style="width: 100%; min-width: 1000px; border-collapse: collapse; display: table !important; visibility: visible !important;">
+                    <thead>
+                        <tr style="background: #f5f5f5;">
+                            <th style="min-width: 60px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">ID</th>
+                            <th style="min-width: 150px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">Cliente</th>
+                            <th style="min-width: 130px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">Fecha</th>
+                            <th style="min-width: 100px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">Total</th>
+                            <th style="min-width: 120px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">Método de Pago</th>
+                            <th style="min-width: 120px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">Referencia</th>
+                            <th style="min-width: 120px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">Estado Pago</th>
+                            <th style="min-width: 130px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">Estado Pedido</th>
+                            <th style="min-width: 80px; padding: 12px; text-align: left; font-weight: 600; color: #333; border-bottom: 2px solid #e0e0e0;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="pedido : ${pedidos}" style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">
+                                <strong style="color: #667eea;" th:text="${pedido.id}"></strong>
+                            </td>
+                            <td style="padding: 12px;">
+                                <div>
+                                    <span style="font-weight: 500;">
+                                        <span th:if="${pedido.nombre != null}" th:text="${pedido.nombre + ' ' + (pedido.apellidos != null ? pedido.apellidos : '')}"></span>
+                                        <span th:if="${pedido.nombre == null and pedido.usuario != null}" th:text="${pedido.usuario.nombre}"></span>
+                                        <span th:if="${pedido.nombre == null and pedido.usuario == null}">Cliente</span>
+                                    </span>
+                                    <br>
+                                    <span style="font-size: 0.85rem; color: #999;" th:if="${pedido.emailContacto != null}" th:text="${pedido.emailContacto}"></span>
+                                </div>
+                            </td>
+                            <td style="padding: 12px;">
+                                <span th:if="${pedido.fecha != null}" th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                                <span th:if="${pedido.fecha == null}">-</span>
+                            </td>
+                            <td style="padding: 12px;">
+                                <strong style="color: #4caf50; font-size: 1.05rem;">
+                                    $<span th:text="${pedido.total != null ? #numbers.formatDecimal(pedido.total, 0, 'POINT', 0, 'POINT') : '0'}"></span>
+                                </strong>
+                            </td>
+                            <td style="padding: 12px;">
+                                <span th:text="${pedido.metodoPago != null ? pedido.metodoPago : 'N/A'}"></span>
+                                <br th:if="${pedido.banco != null and !pedido.banco.isEmpty()}">
+                                <span th:if="${pedido.banco != null and !pedido.banco.isEmpty()}" 
+                                      style="font-size: 0.85rem; color: #666;"
+                                      th:text="${pedido.banco}"></span>
+                            </td>
+                            <td style="padding: 12px;">
+                                <span th:if="${pedido.referenciaPago != null}" 
+                                      style="font-family: monospace; font-weight: bold; font-size: 0.9rem; color: #667eea;"
+                                      th:text="${pedido.referenciaPago}"></span>
+                                <span th:if="${pedido.referenciaPago == null}" style="color: #999;">-</span>
+                            </td>
+                            <td style="padding: 12px;">
+                                <span th:if="${pedido.estadoPago == 'Aprobado'}" 
+                                      style="color: #4caf50; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #e8f5e9;">✅ Aprobado</span>
+                                <span th:if="${pedido.estadoPago == 'Pendiente'}" 
+                                      style="color: #ff9800; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #fff3e0;">⏳ Pendiente</span>
+                                <span th:if="${pedido.estadoPago == 'Rechazado'}" 
+                                      style="color: #f44336; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #ffebee;">❌ Rechazado</span>
+                                <span th:if="${pedido.estadoPago != 'Aprobado' and pedido.estadoPago != 'Pendiente' and pedido.estadoPago != 'Rechazado'}">
+                                    <span style="color: #999; padding: 4px 8px;" th:text="${pedido.estadoPago != null ? pedido.estadoPago : 'N/A'}"></span>
+                                </span>
+                            </td>
+                            <td style="padding: 12px;">
+                                <span th:if="${pedido.estadoPedido == 'Confirmado por Cliente'}" 
+                                      style="color: #1b5e20; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #c8e6c9;">✅ Confirmado</span>
+                                <span th:if="${pedido.estadoPedido == 'Entregado'}" 
+                                      style="color: #4caf50; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #e8f5e9;">✅ Entregado</span>
+                                <span th:if="${pedido.estadoPedido == 'En preparación'}" 
+                                      style="color: #2196f3; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #e3f2fd;">🚚 En preparación</span>
+                                <span th:if="${pedido.estadoPedido == 'Enviado'}" 
+                                      style="color: #ff9800; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #fff3e0;">📦 Enviado</span>
+                                <span th:if="${pedido.estadoPedido != 'Confirmado por Cliente' and pedido.estadoPedido != 'Entregado' and pedido.estadoPedido != 'En preparación' and pedido.estadoPedido != 'Enviado'}">
+                                    <span style="color: #999; padding: 4px 8px;" th:text="${pedido.estadoPedido != null ? pedido.estadoPedido : 'N/A'}"></span>
+                                </span>
+                                <div th:if="${pedido.confirmadoPorCliente}" 
+                                     style="margin-top: 4px; font-size: 0.75rem; color: #2e7d32;">
+                                    📅 Confirmado: <span th:text="${pedido.fechaConfirmacion != null ? #temporals.format(pedido.fechaConfirmacion, 'dd/MM/yyyy HH:mm') : ''}"></span>
+                                </div>
+                            </td>
+                            <td style="padding: 12px;">
+                                <a th:href="@{/admin/pedidos/{id}(id=${pedido.id})}" 
+                                   class="btn btn-sm" 
+                                   style="padding: 6px 12px; background: #667eea; color: white; border-radius: 6px; text-decoration: none; display: inline-block;">Ver</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div th:if="${pedidos == null || #lists.isEmpty(pedidos)}" 
+                 style="padding: 40px; text-align: center; background: #f5f5f5; border-radius: 8px; margin-top: 20px;">
+                <div style="font-size: 3rem; margin-bottom: 15px;">📭</div>
+                <p style="margin: 0; color: #666; font-size: 1.1rem;">No hay pedidos registrados aún.</p>
+                <p style="margin: 10px 0 0 0; color: #999; font-size: 0.9rem;">Los pedidos aparecerán aquí cuando los clientes realicen compras.</p>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // Datos del servidor
+        var statsData = /*[[${stats}]]*/ null;
+        var categoriasData = /*[[${productosPorCategoria}]]*/ {};
+        
+        // Gráfico de Estado de Inventario
+        const estadoCtx = document.getElementById('estadoChart');
+        if (estadoCtx) {
+            if (statsData) {
+                new Chart(estadoCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Alto Stock', 'Bajo Stock', 'Agotados'],
+                        datasets: [{
+                            data: [
+                                statsData.productosAltoStock || 0,
+                                statsData.productosBajoStock || 0,
+                                statsData.productosAgotados || 0
+                            ],
+                            backgroundColor: ['#4caf50', '#ff9800', '#f44336']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            title: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Si no hay datos, mostrar gráfico vacío
+                new Chart(estadoCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sin datos'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e0e0e0']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Gráfico de Productos por Categoría
+        const categoriaCtx = document.getElementById('categoriaChart');
+        if (categoriaCtx) {
+            const categorias = categoriasData || {};
+            const labels = Object.keys(categorias);
+            const data = Object.values(categorias);
+            
+            if (labels.length > 0) {
+                new Chart(categoriaCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Cantidad de Productos',
+                            data: data,
+                            backgroundColor: '#667eea'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Si no hay datos, mostrar gráfico vacío
+                new Chart(categoriaCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Sin categorías'],
+                        datasets: [{
+                            label: 'Cantidad de Productos',
+                            data: [0],
+                            backgroundColor: '#e0e0e0'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    </script>
+
+    <style>
+        .low-stock-row {
+            background-color: #fff3cd !important;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+        }
+        
+        /* Estilos para las tarjetas de estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .stat-card.alert-card {
+            border-left: 4px solid #ff9800;
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+        
+        .stat-card small {
+            display: block;
+            margin-top: 5px;
+            color: #999;
+            font-size: 0.8rem;
+        }
+        
+        /* Estilos para secciones de alertas */
+        .alert-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .alert-section h2 {
+            margin: 0 0 20px 0;
+            color: #333;
+            font-size: 1.3rem;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        /* Estilos para las tablas */
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .cart-table thead {
+            background: #f5f5f5;
+        }
+        
+        .cart-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .cart-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .cart-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+        
+        /* Mejorar contenedor de gráficos */
+        .charts-container {
+            margin: 30px 0;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 350px;
+        }
+        
+        .chart-card h3 {
+            margin: 0 0 20px 0;
+            color: #333;
+            font-size: 1.2rem;
+        }
+        
+        .chart-card canvas {
+            max-height: 300px;
+        }
+    </style>
+    
+    <script>
+        // Manejar cambios en el selector de período
+        document.getElementById('periodoSelect').addEventListener('change', function() {
+            const periodo = this.value;
+            const fechaContainer = document.getElementById('fechaInputContainer');
+            const mesContainer = document.getElementById('mesInputContainer');
+            const añoContainer = document.getElementById('añoInputContainer');
+            
+            // Ocultar todos primero
+            fechaContainer.style.display = 'none';
+            mesContainer.style.display = 'none';
+            añoContainer.style.display = 'none';
+            
+            // Mostrar según el período seleccionado
+            if (periodo === 'dia' || periodo === 'semana') {
+                fechaContainer.style.display = 'block';
+                const hoy = new Date().toISOString().split('T')[0];
+                document.getElementById('fechaInput').value = hoy;
+            } else if (periodo === 'mes') {
+                mesContainer.style.display = 'block';
+                añoContainer.style.display = 'block';
+                const hoy = new Date();
+                document.getElementById('mesSelect').value = hoy.getMonth() + 1;
+                document.getElementById('añoInput').value = hoy.getFullYear();
+            } else if (periodo === 'año') {
+                añoContainer.style.display = 'block';
+                document.getElementById('añoInput').value = new Date().getFullYear();
+            }
+        });
+
+        function generarReporteExcel() {
+            const periodo = document.getElementById('periodoSelect').value;
+            let url = '/admin/reportes-financieros/excel?periodo=' + periodo;
+            
+            if (periodo === 'dia' || periodo === 'semana') {
+                const fecha = document.getElementById('fechaInput').value;
+                if (fecha) {
+                    url += '&fecha=' + fecha;
+                }
+            } else if (periodo === 'mes') {
+                const mes = document.getElementById('mesSelect').value;
+                const año = document.getElementById('añoInput').value;
+                if (mes && año) {
+                    url += '&mes=' + mes + '&año=' + año;
+                }
+            } else if (periodo === 'año') {
+                const año = document.getElementById('añoInput').value;
+                if (año) {
+                    url += '&año=' + año;
+                }
+            }
+            
+            window.location.href = url;
+        }
+    </script>
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

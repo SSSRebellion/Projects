@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Política de Envíos - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/">Inicio</a>
+                <a href="/productos">Catálogo</a>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="max-width: 900px; margin: 0 auto;">
+            <h1>Política de Envíos</h1>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Última actualización: Enero 2025</p>
+
+            <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); line-height: 1.8;">
+                <h2>📦 Métodos de Entrega</h2>
+                <p>Ofrecemos entregas a través de los siguientes servicios:</p>
+                <ul>
+                    <li><strong>Rappi</strong> - Entrega rápida en tu zona</li>
+                    <li><strong>Uber Eats</strong> - Servicio de delivery confiable</li>
+                    <li><strong>Kick Buttowski</strong> - Opción de entrega local</li>
+                </ul>
+
+                <h2>⏱️ Tiempos de Entrega</h2>
+                <p>Los tiempos de entrega pueden variar según:</p>
+                <ul>
+                    <li>Ubicación del destinatario</li>
+                    <li>Servicio de domicilio seleccionado</li>
+                    <li>Disponibilidad del producto</li>
+                    <li>Condiciones climáticas</li>
+                </ul>
+                <p><strong>Tiempo estimado:</strong> 30 minutos - 2 horas (Bogotá y áreas metropolitanas)</p>
+
+                <h2>💰 Costos de Envío</h2>
+                <p>Los costos de envío varían según el servicio seleccionado y se calculan al momento de realizar el pedido. Algunos pedidos pueden calificar para envío gratis (consulta nuestras promociones).</p>
+
+                <h2>📍 Zonas de Cobertura</h2>
+                <p>Actualmente realizamos entregas en:</p>
+                <ul>
+                    <li>Bogotá D.C. y áreas metropolitanas</li>
+                    <li>Otras ciudades principales (consultar disponibilidad)</li>
+                </ul>
+
+                <h2>📋 Información de Entrega</h2>
+                <p>Es importante que proporciones:</p>
+                <ul>
+                    <li>Dirección completa y precisa</li>
+                    <li>Número de teléfono de contacto</li>
+                    <li>Referencias para facilitar la ubicación</li>
+                    <li>Apartamento o número de casa si aplica</li>
+                </ul>
+
+                <h2>❓ Preguntas Frecuentes</h2>
+                <p><strong>¿Puedo rastrear mi pedido?</strong><br>
+                Sí, recibirás un código de seguimiento por correo electrónico una vez que tu pedido sea enviado.</p>
+
+                <p><strong>¿Qué pasa si no estoy en casa?</strong><br>
+                El servicio de domicilio intentará contactarte. Si no es posible entregar, se coordinará una nueva fecha.</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="/" class="btn btn-secondary">Volver al Inicio</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

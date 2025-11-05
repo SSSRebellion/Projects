@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Inventario - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/admin-notifications.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/admin/reportes" style="position: relative;">
+                    📊 Dashboard
+                    <span class="notification-badge" style="display: none; position: absolute; top: -8px; right: -8px; background: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600;"></span>
+                </a>
+                <a href="/admin/inventario" class="active">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>📦 Gestión de Inventario por Producto</h1>
+
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <div style="margin-bottom: 20px;">
+            <a href="/admin/reportes" class="btn">← Volver al Dashboard</a>
+        </div>
+
+        <div th:if="${productos != null && !#lists.isEmpty(productos)}">
+            <div th:each="producto : ${productos}" class="product-inventory-card" style="background: white; padding: 20px; margin-bottom: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="product-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid #e0e0e0;">
+                    <div>
+                        <h3 style="margin: 0; color: #333;">
+                            <span th:text="${producto.id}"></span>. 
+                            <span th:text="${producto.nombre}"></span>
+                        </h3>
+                        <p style="margin: 5px 0 0 0; color: #666; font-size: 0.9rem;">
+                            <span th:text="${producto.categoria != null ? producto.categoria.nombre : 'Sin categoría'}"></span>
+                        </p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.2rem; font-weight: bold; color: #333;">
+                            Stock Total: 
+                            <span th:if="${producto.stock != null && producto.stock > 0}" 
+                                  th:classappend="${producto.stock <= 20 ? 'low-stock' : 'in-stock'}"
+                                  th:text="${producto.stock}"></span>
+                            <span th:if="${producto.stock == null || producto.stock == 0}" 
+                                  style="color: #f44336;">0</span>
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <span th:if="${producto.estadoStock == 'ALTO'}" 
+                                  class="badge" 
+                                  style="background: #4caf50; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">
+                                ✅ Alto Stock
+                            </span>
+                            <span th:if="${producto.estadoStock == 'BAJO'}" 
+                                  class="badge" 
+                                  style="background: #ff9800; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">
+                                ⚠️ Bajo Stock
+                            </span>
+                            <span th:if="${producto.estadoStock == 'AGOTADO'}" 
+                                  class="badge" 
+                                  style="background: #f44336; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">
+                                ❌ Agotado
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lotes del Producto -->
+                <div class="lots-section">
+                    <h4 style="margin: 0 0 15px 0; color: #555; font-size: 1.1rem;">📦 Lotes Registrados</h4>
+                    <div th:with="lotes=${lotesPorProducto != null ? (lotesPorProducto.containsKey(producto.id) ? lotesPorProducto.get(producto.id) : null) : null}">
+                        <table class="cart-table" th:if="${lotes != null && !#lists.isEmpty(lotes)}" style="width: 100%; margin-bottom: 0; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f5f5f5;">
+                                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd; font-weight: 600;">Número de Lote</th>
+                                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd; font-weight: 600;">Cantidad</th>
+                                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd; font-weight: 600;">Fecha Ingreso</th>
+                                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd; font-weight: 600;">Fecha Vencimiento</th>
+                                    <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd; font-weight: 600;">Estado</th>
+                                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd; font-weight: 600;">Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="lote : ${lotes}" style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 12px;">
+                                        <strong th:text="${lote?.numeroLote ?: '-'}"></strong>
+                                    </td>
+                                    <td style="padding: 12px; text-align: center;" th:text="${lote?.cantidad != null ? lote.cantidad : 0}"></td>
+                                    <td style="padding: 12px; text-align: center;" th:text="${lote?.fechaIngreso != null ? #temporals.format(lote.fechaIngreso, 'dd/MM/yyyy') : '-'}"></td>
+                                    <td style="padding: 12px; text-align: center;">
+                                        <span th:text="${lote?.fechaVencimiento != null ? #temporals.format(lote.fechaVencimiento, 'dd/MM/yyyy') : '-'}"></span>
+                                        <span th:if="${lote?.fechaVencimiento != null and lote.fechaVencimiento.isBefore(T(java.time.LocalDate).now())}" 
+                                              style="color: #f44336; font-weight: bold; margin-left: 5px;">⚠️ Vencido</span>
+                                        <span th:if="${lote?.fechaVencimiento != null and lote.fechaVencimiento.isAfter(T(java.time.LocalDate).now()) and lote.fechaVencimiento.isBefore(T(java.time.LocalDate).now().plusDays(7))}" 
+                                              style="color: #ff9800; font-weight: bold; margin-left: 5px;">⏰ Por Vencer</span>
+                                    </td>
+                                    <td style="padding: 12px; text-align: center;">
+                                        <span th:if="${lote?.cantidad != null and lote.cantidad > 0}" 
+                                              style="color: #4caf50; font-weight: bold;">✅ Activo</span>
+                                        <span th:if="${lote?.cantidad == null or lote.cantidad == 0}" 
+                                              style="color: #999;">Agotado</span>
+                                    </td>
+                                    <td style="padding: 12px; font-size: 0.9rem; color: #666;" th:text="${lote?.notas != null and !lote.notas.isEmpty() ? lote.notas : '-'}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div th:if="${lotes == null || #lists.isEmpty(lotes)}" style="padding: 20px; text-align: center; background: #f5f5f5; border-radius: 8px; color: #999;">
+                            <p style="margin: 0;">No hay lotes registrados para este producto.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Acciones -->
+                <div class="product-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; display: flex; gap: 10px;">
+                    <a th:href="@{/admin/inventario/lote/detalle/{id}(id=${producto.id})}" 
+                       class="btn btn-sm" style="padding: 8px 16px;">Ver Detalle Completo</a>
+                    <a th:href="@{/admin/inventario/lote/nuevo/{id}(id=${producto.id})}" 
+                       class="btn btn-sm btn-confirmar" style="padding: 8px 16px;">+ Agregar Nuevo Lote</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${productos == null || #lists.isEmpty(productos)}" class="empty-state">
+            <p>No hay productos registrados.</p>
+            <a href="/productos/admin/nuevo" class="btn">Crear Primer Producto</a>
+        </div>
+    </div>
+</body>
+</html>
+

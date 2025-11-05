@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Productos - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista" class="active">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>📦 Gestión de Productos</h1>
+            <a href="/productos/admin/nuevo" class="btn btn-confirmar">+ Nuevo Producto</a>
+        </div>
+
+        <div th:if="${param.success != null}" class="alert alert-success" style="background: #4caf50; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>✅ </strong><span th:text="${param.success[0]}"></span>
+        </div>
+
+        <div th:if="${param.error != null}" class="alert alert-error" style="background: #f44336; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>❌ </strong><span th:text="${param.error[0]}"></span>
+        </div>
+
+        <table th:if="${productos != null && !#lists.isEmpty(productos)}">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Categoría</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${productos}">
+                    <td th:text="${p.id}"></td>
+                    <td th:text="${p.nombre}"></td>
+                    <td>$<span th:text="${#numbers.formatDecimal(p.precio, 0, 'POINT', 0, 'POINT')}"></span></td>
+                    <td>
+                        <span th:classappend="${p.stock < 10 ? 'low-stock' : 'in-stock'}"
+                              th:text="${p.stock}"></span>
+                    </td>
+                    <td th:text="${p.categoria != null ? p.categoria.nombre : 'Sin categoría'}"></td>
+                    <td>
+                        <a th:href="@{/productos/admin/editar/{id}(id=${p.id})}" 
+                           class="btn btn-sm">Editar</a>
+                        <a th:href="@{/productos/admin/eliminar/{id}(id=${p.id})}" 
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('¿Estás seguro de eliminar este producto?')">Eliminar</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${productos == null || #lists.isEmpty(productos)}" class="empty-state">
+            <p>No hay productos registrados.</p>
+            <a href="/productos/admin/nuevo" class="btn">Crear Primer Producto</a>
+        </div>
+    </div>
+</body>
+</html>

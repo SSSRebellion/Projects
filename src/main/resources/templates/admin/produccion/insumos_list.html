@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Insumos - Producción</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores" class="active">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Navegación del módulo de producción -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="/admin/produccion/proveedores" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🏭 Proveedores</a>
+                <a href="/admin/produccion/insumos" class="btn-admin" style="background: #FFD700; color: #8B4513; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🧴 Insumos</a>
+                <a href="/admin/produccion/lotes" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📦 Lotes</a>
+                <a href="/admin/produccion/recetas" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📑 Recetas</a>
+                <a href="/admin/produccion/producciones" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">⚙️ Producciones</a>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>🧴 Gestión de Insumos</h1>
+            <a href="/admin/produccion/insumos/nuevo" class="btn btn-primary">+ Nuevo Insumo</a>
+        </div>
+
+        <div th:if="${success != null}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Alertas de stock bajo -->
+        <div th:if="${insumosStockBajo != null && !#lists.isEmpty(insumosStockBajo)}" 
+             style="background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="margin: 0 0 10px 0; color: #856404;">⚠️ Insumos con Stock Bajo</h3>
+            <ul style="margin: 0; padding-left: 20px;">
+                <li th:each="insumo : ${insumosStockBajo}">
+                    <strong th:text="${insumo.nombre}"></strong> - 
+                    Stock: <span th:text="${insumo.stockActual}"></span> 
+                    <span th:text="${insumo.unidad.descripcion}"></span> 
+                    (Mínimo: <span th:text="${insumo.stockMinimo}"></span>)
+                </li>
+            </ul>
+        </div>
+
+        <!-- Búsqueda -->
+        <form method="get" style="margin-bottom: 20px;">
+            <div style="display: flex; gap: 10px;">
+                <input type="text" name="busqueda" th:value="${busqueda}" 
+                       placeholder="Buscar insumo..." class="form-control" style="flex: 1;">
+                <button type="submit" class="btn">Buscar</button>
+                <a href="/admin/produccion/insumos" class="btn btn-secondary">Limpiar</a>
+            </div>
+        </form>
+
+        <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f5f5f5;">
+                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Nombre</th>
+                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Categoría</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Stock Actual</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Stock Mínimo</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Estado</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="insumo : ${insumos.content}" style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px;" th:text="${insumo.nombre}"></td>
+                        <td style="padding: 12px;" th:text="${insumo.categoria.descripcion}"></td>
+                        <td style="padding: 12px; text-align: center;" th:text="${insumo.stockActual + ' ' + insumo.unidad.descripcion}"></td>
+                        <td style="padding: 12px; text-align: center;" th:text="${insumo.stockMinimo + ' ' + insumo.unidad.descripcion}"></td>
+                        <td style="padding: 12px; text-align: center;">
+                            <span th:if="${insumo.tieneStockBajo()}" 
+                                  style="background: #ff9800; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem;">⚠️ Bajo</span>
+                            <span th:if="${!insumo.tieneStockBajo()}" 
+                                  style="background: #4caf50; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem;">✅ OK</span>
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            <a th:href="@{/admin/produccion/insumos/editar/{id}(id=${insumo.id})}" 
+                               class="btn btn-sm" style="margin-right: 5px;">Editar</a>
+                            <a th:href="@{/admin/produccion/lotes/nuevo(insumoId=${insumo.id})}" 
+                               class="btn btn-sm btn-primary" style="margin-right: 5px;">+ Lote</a>
+                            <form th:action="@{/admin/produccion/insumos/eliminar/{id}(id=${insumo.id})}" 
+                                  method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" 
+                                        onclick="return confirm('¿Eliminar este insumo?')">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Paginación -->
+            <div th:if="${insumos.totalPages > 1}" style="margin-top: 20px; text-align: center;">
+                <span th:if="${insumos.hasPrevious()}">
+                    <a th:href="@{/admin/produccion/insumos(page=${insumos.number - 1}, busqueda=${busqueda})}" 
+                       class="btn btn-sm">← Anterior</a>
+                </span>
+                <span style="margin: 0 20px;">
+                    Página <span th:text="${insumos.number + 1}"></span> de <span th:text="${insumos.totalPages}"></span>
+                </span>
+                <span th:if="${insumos.hasNext()}">
+                    <a th:href="@{/admin/produccion/insumos(page=${insumos.number + 1}, busqueda=${busqueda})}" 
+                       class="btn btn-sm">Siguiente →</a>
+                </span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

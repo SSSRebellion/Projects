@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmación de Entrega - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+        }
+        .confirmation-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        .success-title {
+            color: #4caf50;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .success-message {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .error-title {
+            color: #f44336;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .error-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        .btn-home {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .btn-home:hover {
+            background: #c82333;
+        }
+        .order-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .order-info h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .order-info p {
+            margin: 8px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="confirmation-container">
+        <!-- Éxito -->
+        <div th:if="${confirmado == true}">
+            <div class="success-icon">✅</div>
+            <h1 class="success-title">¡Confirmación Exitosa!</h1>
+            <p class="success-message" th:text="${mensaje}"></p>
+            
+            <div th:if="${pedido != null}" class="order-info">
+                <h3>📦 Detalles del Pedido</h3>
+                <p><strong>Número de Pedido:</strong> #<span th:text="${pedido.id}"></span></p>
+                <p><strong>Fecha de Confirmación:</strong> <span th:text="${pedido.fechaConfirmacion != null ? #temporals.format(pedido.fechaConfirmacion, 'dd/MM/yyyy HH:mm') : 'Ahora'}"></span></p>
+                <p><strong>Total:</strong> $<span th:text="${#numbers.formatDecimal(pedido.total, 0, 'POINT', 0, 'POINT')}"></span></p>
+            </div>
+            
+            <p style="color: #666; margin-top: 20px;">
+                Tu confirmación ha sido registrada exitosamente. 
+                ¡Esperamos que disfrutes de tus arepas!
+            </p>
+        </div>
+        
+        <!-- Error -->
+        <div th:if="${confirmado == false}">
+            <div class="error-icon">❌</div>
+            <h1 class="error-title">Error en la Confirmación</h1>
+            <p class="success-message" th:text="${error}"></p>
+            <p style="color: #666; margin-top: 20px;">
+                Si crees que esto es un error, por favor contacta con nuestro equipo de atención al cliente.
+            </p>
+        </div>
+        
+        <a href="/" class="btn-home">Ir al Inicio</a>
+    </div>
+</body>
+</html>
+
+
+

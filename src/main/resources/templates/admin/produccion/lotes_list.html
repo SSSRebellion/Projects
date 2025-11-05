@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lotes de Insumos</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores" class="active">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Navegación del módulo de producción -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="/admin/produccion/proveedores" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🏭 Proveedores</a>
+                <a href="/admin/produccion/insumos" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🧴 Insumos</a>
+                <a href="/admin/produccion/lotes" class="btn-admin" style="background: #FFD700; color: #8B4513; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📦 Lotes</a>
+                <a href="/admin/produccion/recetas" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📑 Recetas</a>
+                <a href="/admin/produccion/producciones" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">⚙️ Producciones</a>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>📦 Gestión de Lotes de Insumos</h1>
+            <a href="/admin/produccion/lotes/nuevo" class="btn btn-primary">+ Nuevo Lote</a>
+        </div>
+
+        <div th:if="${success != null}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Alertas -->
+        <div th:if="${lotesPorVencer != null && !#lists.isEmpty(lotesPorVencer)}" 
+             style="background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="margin: 0 0 10px 0; color: #856404;">⏰ Lotes Próximos a Vencer (< 30 días)</h3>
+            <ul style="margin: 0; padding-left: 20px;">
+                <li th:each="lote : ${lotesPorVencer}">
+                    <strong th:text="${lote.insumo.nombre}"></strong> - 
+                    Lote: <span th:text="${lote.numeroLote}"></span> - 
+                    Vence: <span th:text="${#temporals.format(lote.fechaVencimiento, 'dd/MM/yyyy')}"></span>
+                </li>
+            </ul>
+        </div>
+
+        <div th:if="${lotesVencidos != null && !#lists.isEmpty(lotesVencidos)}" 
+             style="background: #f8d7da; border: 1px solid #dc3545; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="margin: 0 0 10px 0; color: #721c24;">⚠️ Lotes Vencidos</h3>
+            <ul style="margin: 0; padding-left: 20px;">
+                <li th:each="lote : ${lotesVencidos}">
+                    <strong th:text="${lote.insumo.nombre}"></strong> - 
+                    Lote: <span th:text="${lote.numeroLote}"></span>
+                </li>
+            </ul>
+        </div>
+
+        <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f5f5f5;">
+                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Insumo</th>
+                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Proveedor</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Número Lote</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Cantidad</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Costo Unitario</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Fecha Compra</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Fecha Vencimiento</th>
+                        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ddd;">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="lote : ${lotes}" style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px;" th:text="${lote.insumo.nombre}"></td>
+                        <td style="padding: 12px;" th:text="${lote.proveedor.nombre}"></td>
+                        <td style="padding: 12px; text-align: center;" th:text="${lote.numeroLote ?: '-'}"></td>
+                        <td style="padding: 12px; text-align: center;" 
+                            th:text="${lote.cantidadDisponible + ' / ' + lote.cantidadInicial}"></td>
+                        <td style="padding: 12px; text-align: center;" 
+                            th:text="'$' + ${#numbers.formatDecimal(lote.costoUnitario, 0, 'COMMA', 2, 'POINT')}"></td>
+                        <td style="padding: 12px; text-align: center;" 
+                            th:text="${#temporals.format(lote.fechaCompra, 'dd/MM/yyyy')}"></td>
+                        <td style="padding: 12px; text-align: center;">
+                            <span th:if="${lote.fechaVencimiento != null}" 
+                                  th:text="${#temporals.format(lote.fechaVencimiento, 'dd/MM/yyyy')}"></span>
+                            <span th:if="${lote.fechaVencimiento == null}">-</span>
+                            <span th:if="${lote.estaPorVencer()}" 
+                                  style="color: #ff9800; font-weight: bold; margin-left: 5px;">⏰</span>
+                            <span th:if="${lote.estaVencido()}" 
+                                  style="color: #f44336; font-weight: bold; margin-left: 5px;">⚠️</span>
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            <span th:if="${lote.cantidadDisponible > 0}" 
+                                  style="background: #4caf50; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem;">✅ Activo</span>
+                            <span th:if="${lote.cantidadDisponible == 0}" 
+                                  style="background: #999; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem;">Agotado</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+

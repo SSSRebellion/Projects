@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${producto.nombre} + ' - ColombiArepas'"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/cart-toast.js}" defer></script>
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            
+            <!-- Menú de Navegación -->
+            <nav class="nav-menu">
+                <a href="/">Inicio</a>
+                <a href="/productos" class="nav-catalog-link">Catálogo</a>
+                <span sec:authorize="isAuthenticated()">
+                    <a href="/mis-pedidos">Mis Pedidos</a>
+                </span>
+            </nav>
+            
+            <!-- Iconos y Acciones -->
+            <div class="nav-icons">
+                <span sec:authorize="isAuthenticated()">
+                    <a href="/carrito" class="nav-icon cart-link">
+                        🛒
+                        <span class="cart-badge" id="cartBadge" style="display: none;"></span>
+                    </a>
+                    <a href="/favoritos" class="favorites">
+                        Favoritos ❤️
+                    </a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                    <span sec:authorize="hasAuthority('ROLE_ADMIN')">
+                        <a href="/admin/reportes" class="btn-admin">Administrador</a>
+                    </span>
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-logout">Cerrar Sesión</button>
+                    </form>
+                </span>
+                <span sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="nav-link">Iniciar Sesión</a>
+                    <a href="/register" class="nav-link">Registrarse</a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Breadcrumbs -->
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="/productos">Catálogo</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${producto.nombre}"></li>
+            </ol>
+        </nav>
+        
+        <div class="page-header">
+            <a href="/productos" class="back-link">← Volver al catálogo</a>
+        </div>
+
+        <!-- Sección Principal del Producto -->
+        <div class="product-detail-layout">
+            <!-- Columna 1: Image Slider con Miniaturas -->
+            <div class="product-image-column">
+                <div class="product-image-slider" style="position: relative;">
+                    <!-- Miniaturas a la izquierda -->
+                    <div class="image-thumbnails">
+                        <div class="thumbnail active" data-image-index="0" onclick="changeImage(0)">
+                            <img th:src="@{/images/{img}(img=${producto.imagen})}" 
+                                 th:alt="${producto.nombre}"
+                                 onerror="this.style.display='none';">
+                        </div>
+                        <div class="thumbnail" th:if="${producto.imagenMuestra != null && !producto.imagenMuestra.isEmpty()}" 
+                             data-image-index="1" onclick="changeImage(1)">
+                            <img th:src="@{/images/{img}(img=${producto.imagenMuestra})}" 
+                                 alt="Muestra del producto"
+                                 onerror="this.style.display='none';">
+                        </div>
+                        <div class="thumbnail" th:if="${producto.imagenNutricional != null && !producto.imagenNutricional.isEmpty()}" 
+                             data-image-index="2" onclick="changeImage(2)">
+                            <img th:src="@{/images/{img}(img=${producto.imagenNutricional})}" 
+                                 alt="Tabla nutricional"
+                                 onerror="this.style.display='none';">
+                        </div>
+                    </div>
+                    
+                    <!-- Imagen Principal Grande -->
+                    <div class="main-image-container">
+                        <div class="main-image-wrapper">
+                            <img id="mainProductImage" 
+                                 th:src="@{/images/{img}(img=${producto.imagen})}" 
+                                 th:alt="${producto.nombre}"
+                                 class="main-image active"
+                                 onerror="this.src='https://via.placeholder.com/600x600?text=Producto'">
+                            <img th:if="${producto.imagenMuestra != null && !producto.imagenMuestra.isEmpty()}"
+                                 th:src="@{/images/{img}(img=${producto.imagenMuestra})}" 
+                                 alt="Muestra del producto"
+                                 class="main-image"
+                                 data-index="1"
+                                 onerror="this.style.display='none';">
+                            <img th:if="${producto.imagenNutricional != null && !producto.imagenNutricional.isEmpty()}"
+                                 th:src="@{/images/{img}(img=${producto.imagenNutricional})}" 
+                                 alt="Tabla nutricional"
+                                 class="main-image"
+                                 data-index="2"
+                                 onerror="this.style.display='none';">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna 2: Descripción Detallada -->
+            <div class="product-description-column" th:if="${producto.descripcionDetallada != null && !producto.descripcionDetallada.isEmpty()}">
+                <div class="description-box">
+                    <p class="detailed-description-text" th:utext="${#strings.replace(#strings.replace(producto.descripcionDetallada, '\n', '&lt;br&gt;'), '\r', '')}"></p>
+                </div>
+            </div>
+
+            <!-- Columna 3: Información y Precio -->
+            <div class="product-info-column">
+                <h1 class="product-title" th:text="${producto.nombre}"></h1>
+                
+                <!-- Información de Unidades por Paquete -->
+                <div th:if="${producto.unidadesPorPaquete != null && producto.unidadesPorPaquete > 0}" class="units-info-box">
+                    <span class="units-icon">📦</span>
+                    <span class="units-text">Unidades por paquete: <strong th:text="${producto.unidadesPorPaquete}"></strong></span>
+                </div>
+                
+                <div class="price-section-box">
+                    <div class="price-display">
+                        <span class="currency">$</span>
+                        <span class="price-value" th:text="${#numbers.formatDecimal(producto.precio, 0, 'POINT', 0, 'POINT')}"></span>
+                    </div>
+                    <!-- Stock solo visible para ADMIN -->
+                    <div sec:authorize="hasAuthority('ROLE_ADMIN')" class="stock-display">
+                        <span class="stock-label">Stock:</span>
+                        <span class="stock-value" 
+                              th:classappend="${producto.stock < 10 ? 'low-stock' : 'in-stock'}"
+                              th:text="${producto.stock}"></span>
+                    </div>
+                </div>
+
+                <!-- Botón "Agregar al Carrito" -->
+                <div class="cart-action">
+                    <div sec:authorize="isAuthenticated()" th:if="${producto.stock > 0}">
+                        <label for="cantidad-producto" style="display: block; margin-bottom: 8px; font-weight: 600; color: #667eea;">Cantidad:</label>
+                        <input type="number" 
+                               id="cantidad-producto" 
+                               name="cantidad" 
+                               value="1" 
+                               min="1" 
+                               th:max="${producto.stock}"
+                               style="width: 80px; padding: 8px; border: 2px solid #667eea; border-radius: 8px; margin-bottom: 12px; font-size: 1rem; text-align: center;">
+                        <a th:href="@{/carrito/agregar/{id}(id=${producto.id})}" 
+                           th:data-producto-nombre="${producto.nombre}"
+                           class="btn btn-add-cart"
+                           id="btn-add-cart-producto"
+                           onclick="return false;">
+                            Agregar al Carrito
+                        </a>
+                    </div>
+                    <div sec:authorize="isAuthenticated()" 
+                         th:if="${producto.stock == 0 || producto.stock == null}" 
+                         class="alert alert-error">
+                        Producto agotado
+                    </div>
+                    <a sec:authorize="!isAuthenticated()"
+                       th:href="@{/carrito/agregar/{id}(id=${producto.id})}" 
+                       class="btn btn-add-cart">
+                        Agregar al Carrito
+                    </a>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Comentarios -->
+        <div class="comments-section">
+            <h2>Comentarios</h2>
+
+            <div sec:authorize="isAuthenticated()">
+                <form th:action="@{/comentarios/agregar}" method="post" class="comment-form">
+                    <input type="hidden" name="productoId" th:value="${producto.id}">
+                    <textarea name="texto" placeholder="Escribe tu comentario..." rows="3" required></textarea>
+                    <button type="submit" class="btn">Enviar Comentario</button>
+                </form>
+            </div>
+
+            <div th:if="${comentarios != null && !#lists.isEmpty(comentarios)}" class="comments-list">
+                <div class="comment" th:each="comentario : ${comentarios}">
+                    <div class="comment-header">
+                        <strong th:text="${comentario.usuario.nombre}"></strong>
+                        <span class="comment-date" 
+                              th:text="${#temporals.format(comentario.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <p th:text="${comentario.texto}"></p>
+                </div>
+            </div>
+
+            <div th:if="${comentarios == null || #lists.isEmpty(comentarios)}" class="empty-state">
+                <p>No hay comentarios aún. ¡Sé el primero en comentar!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentIndex = 0;
+
+        // Inicializar el slider cuando la página cargue
+        document.addEventListener('DOMContentLoaded', function() {
+            const mainImages = document.querySelectorAll('.main-image');
+            
+            // Ocultar todas las imágenes excepto la primera
+            mainImages.forEach((img, index) => {
+                if (index === 0) {
+                    img.classList.add('active');
+                    img.style.display = 'block';
+                    img.style.opacity = '1';
+                } else {
+                    img.classList.remove('active');
+                    img.style.display = 'none';
+                    img.style.opacity = '0';
+                }
+            });
+
+            // Actualizar miniaturas activas
+            updateThumbnails();
+        });
+
+        function changeImage(index) {
+            const mainImages = document.querySelectorAll('.main-image');
+            if (index >= mainImages.length) return;
+            
+            // Obtener la imagen actual y la nueva
+            const currentImg = mainImages[currentIndex];
+            const newImg = mainImages[index];
+            
+            if (currentIndex === index) return; // Ya está activa
+            
+            currentIndex = index;
+            
+            // Fade out de la imagen actual
+            if (currentImg) {
+                currentImg.style.opacity = '0';
+                setTimeout(() => {
+                    currentImg.style.display = 'none';
+                    currentImg.classList.remove('active');
+                }, 300);
+            }
+            
+            // Fade in de la nueva imagen
+            if (newImg) {
+                newImg.style.display = 'block';
+                newImg.classList.add('active');
+                setTimeout(() => {
+                    newImg.style.opacity = '1';
+                }, 10);
+            }
+            
+            // Actualizar miniaturas activas
+            updateThumbnails();
+        }
+
+        function updateThumbnails() {
+            const thumbnails = document.querySelectorAll('.thumbnail');
+            thumbnails.forEach((thumb, index) => {
+                if (index === currentIndex) {
+                    thumb.classList.add('active');
+                } else {
+                    thumb.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

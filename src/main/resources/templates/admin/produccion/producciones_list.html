@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Producciones</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores" class="active">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Navegación del módulo de producción -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="/admin/produccion/proveedores" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🏭 Proveedores</a>
+                <a href="/admin/produccion/insumos" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🧴 Insumos</a>
+                <a href="/admin/produccion/lotes" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📦 Lotes</a>
+                <a href="/admin/produccion/recetas" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📑 Recetas</a>
+                <a href="/admin/produccion/producciones" class="btn-admin" style="background: #FFD700; color: #8B4513; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">⚙️ Producciones</a>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>⚙️ Historial de Producciones</h1>
+            <a href="/admin/produccion/producciones/nuevo" class="btn btn-primary">+ Nueva Producción</a>
+        </div>
+
+        <div th:if="${success != null}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <div th:if="${producciones == null || #lists.isEmpty(producciones)}" 
+             style="background: #f5f5f5; padding: 40px; text-align: center; border-radius: 12px; margin-top: 20px;">
+            <p style="color: #999; font-size: 1.1rem; margin: 0 0 20px 0;">No hay producciones registradas aún.</p>
+            <a href="/admin/produccion/producciones/nuevo" class="btn btn-primary">Registrar Primera Producción</a>
+        </div>
+
+        <div th:if="${producciones != null && !#lists.isEmpty(producciones)}" 
+             style="background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <th style="padding: 15px; text-align: left; font-weight: 600;">ID</th>
+                        <th style="padding: 15px; text-align: left; font-weight: 600;">Producto</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">Cantidad</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">Costo Total</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">Estado</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">Fecha</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">Usuario</th>
+                        <th style="padding: 15px; text-align: center; font-weight: 600;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="produccion : ${producciones}" 
+                        style="border-bottom: 1px solid #eee; transition: background 0.2s;"
+                        onmouseover="this.style.background='#f8f9fa'" 
+                        onmouseout="this.style.background='white'">
+                        <td style="padding: 15px; color: #666;" th:text="${produccion.id}"></td>
+                        <td style="padding: 15px;">
+                            <strong style="color: #333;" th:text="${produccion.producto.nombre}"></strong>
+                        </td>
+                        <td style="padding: 15px; text-align: center; color: #666;" 
+                            th:text="${produccion.cantidadProducida + ' unidades'}"></td>
+                        <td style="padding: 15px; text-align: center; color: #28a745; font-weight: 600;" 
+                            th:text="${produccion.costoTotal != null ? ('$' + #numbers.formatDecimal(produccion.costoTotal, 0, 'COMMA', 0, 'POINT')) : '$0'}"></td>
+                        <td style="padding: 15px; text-align: center;">
+                            <span th:if="${produccion.estado.name() == 'COMPLETADA'}" 
+                                  style="background: #28a745; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                                ✅ Completada
+                            </span>
+                            <span th:if="${produccion.estado.name() == 'PENDIENTE'}" 
+                                  style="background: #ffc107; color: #333; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                                ⏳ Pendiente
+                            </span>
+                            <span th:if="${produccion.estado.name() == 'CANCELADA'}" 
+                                  style="background: #dc3545; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                                ❌ Cancelada
+                            </span>
+                        </td>
+                        <td style="padding: 15px; text-align: center; color: #666;" 
+                            th:text="${#temporals.format(produccion.fechaProduccion, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td style="padding: 15px; text-align: center; color: #666;" 
+                            th:text="${produccion.usuario != null ? produccion.usuario.nombre : 'Sistema'}"></td>
+                        <td style="padding: 15px; text-align: center;">
+                            <a th:href="@{/admin/produccion/producciones/ver/{id}(id=${produccion.id})}" 
+                               class="btn btn-sm btn-primary" 
+                               style="padding: 6px 12px; font-size: 0.85rem;">
+                                Ver Detalle
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+

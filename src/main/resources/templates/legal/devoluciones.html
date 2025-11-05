@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Política de Devoluciones - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/">Inicio</a>
+                <a href="/productos">Catálogo</a>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="max-width: 900px; margin: 0 auto;">
+            <h1>Política de Devoluciones</h1>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Última actualización: Enero 2025</p>
+
+            <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); line-height: 1.8;">
+                <h2>🔄 Plazo para Devoluciones</h2>
+                <p>Aceptamos devoluciones dentro de los <strong>7 días</strong> posteriores a la entrega del producto.</p>
+
+                <h2>✅ Condiciones para Devoluciones</h2>
+                <p>Para que una devolución sea aceptada, el producto debe:</p>
+                <ul>
+                    <li>Estar en su empaque original</li>
+                    <li>No haber sido consumido o abierto</li>
+                    <li>Estar en condiciones de reventa</li>
+                    <li>Tener todas las etiquetas y sellos intactos</li>
+                </ul>
+
+                <h2>📝 Proceso de Devolución</h2>
+                <ol>
+                    <li>Contacta nuestro servicio al cliente en <strong>info@colombiarepas.com</strong> o al teléfono <strong>+57 300 123 4567</strong></li>
+                    <li>Proporciona el número de pedido y el motivo de la devolución</li>
+                    <li>Nuestro equipo te guiará en el proceso</li>
+                    <li>Coordina la recogida del producto (si aplica)</li>
+                    <li>Una vez recibido y verificado, procesaremos el reembolso</li>
+                </ol>
+
+                <h2>💰 Reembolsos</h2>
+                <p>Los reembolsos se procesarán en un plazo de 5-10 días hábiles después de recibir el producto devuelto. El reembolso se realizará al método de pago original utilizado en la compra.</p>
+
+                <h2>❌ Productos No Devolubles</h2>
+                <p>No aceptamos devoluciones de:</p>
+                <ul>
+                    <li>Productos perecederos que hayan pasado su fecha de consumo preferente</li>
+                    <li>Productos que hayan sido consumidos o abiertos</li>
+                    <li>Productos personalizados o hechos bajo pedido especial</li>
+                </ul>
+
+                <h2>📞 Contacto</h2>
+                <p>Para iniciar una devolución o hacer consultas, contáctanos:</p>
+                <p><strong>Email:</strong> info@colombiarepas.com<br>
+                <strong>Teléfono:</strong> +57 300 123 4567<br>
+                <strong>Horario:</strong> Lunes a Viernes, 7:00 AM - 8:00 PM</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="/" class="btn btn-secondary">Volver al Inicio</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

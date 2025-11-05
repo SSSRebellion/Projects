@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Usuario - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/usuarios">Usuarios</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Editar Usuario</h1>
+
+        <form th:action="@{/admin/usuarios/guardar}" th:object="${usuario}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <label>Nombre:</label>
+            <input type="text" th:field="*{nombre}" required>
+
+            <label>Email:</label>
+            <input type="email" th:field="*{email}" required>
+
+            <label>Nueva Contraseña (dejar vacío para no cambiar):</label>
+            <input type="password" name="password" placeholder="Nueva contraseña">
+
+            <label>Roles:</label>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <label th:each="role : ${todosRoles}">
+                    <input type="checkbox" 
+                           name="roleIds" 
+                           th:value="${role.id}"
+                           th:checked="${usuario.roles != null && usuario.roles.contains(role)}">
+                    <span th:text="${#strings.replace(role.name, 'ROLE_', '')}"></span>
+                </label>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn btn-confirmar">Guardar</button>
+                <a href="/admin/usuarios" class="btn">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+
+

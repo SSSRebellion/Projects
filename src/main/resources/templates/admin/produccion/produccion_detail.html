@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Producción</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores" class="active">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Navegación del módulo de producción -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="/admin/produccion/proveedores" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🏭 Proveedores</a>
+                <a href="/admin/produccion/insumos" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🧴 Insumos</a>
+                <a href="/admin/produccion/lotes" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📦 Lotes</a>
+                <a href="/admin/produccion/recetas" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📑 Recetas</a>
+                <a href="/admin/produccion/producciones" class="btn-admin" style="background: #FFD700; color: #8B4513; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">⚙️ Producciones</a>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>⚙️ Detalle de Producción #<span th:text="${produccion.id}"></span></h1>
+            <a href="/admin/produccion/producciones" class="btn btn-secondary">← Volver a Producciones</a>
+        </div>
+
+        <div th:if="${success != null}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            <!-- Información General -->
+            <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="margin: 0 0 20px 0; color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                    📋 Información General
+                </h3>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #666; display: block; margin-bottom: 5px;">Producto:</strong>
+                    <span style="color: #333; font-size: 1.1rem;" th:text="${produccion.producto.nombre}"></span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #666; display: block; margin-bottom: 5px;">Cantidad Producida:</strong>
+                    <span style="color: #28a745; font-size: 1.2rem; font-weight: 600;" 
+                          th:text="${produccion.cantidadProducida + ' unidades'}"></span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #666; display: block; margin-bottom: 5px;">Costo Total:</strong>
+                    <span style="color: #dc3545; font-size: 1.2rem; font-weight: 600;" 
+                          th:text="${produccion.costoTotal != null ? ('$' + #numbers.formatDecimal(produccion.costoTotal, 0, 'POINT', 0, 'POINT')) : '$0'}"></span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #666; display: block; margin-bottom: 5px;">Estado:</strong>
+                    <span th:if="${produccion.estado.name() == 'COMPLETADA'}" 
+                          style="background: #28a745; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; display: inline-block;">
+                        ✅ Completada
+                    </span>
+                    <span th:if="${produccion.estado.name() == 'PENDIENTE'}" 
+                          style="background: #ffc107; color: #333; padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; display: inline-block;">
+                        ⏳ Pendiente
+                    </span>
+                    <span th:if="${produccion.estado.name() == 'CANCELADA'}" 
+                          style="background: #dc3545; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; display: inline-block;">
+                        ❌ Cancelada
+                    </span>
+                </div>
+            </div>
+
+            <!-- Fecha y Usuario -->
+            <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="margin: 0 0 20px 0; color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                    📅 Fecha y Registro
+                </h3>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #666; display: block; margin-bottom: 5px;">Fecha de Producción:</strong>
+                    <span style="color: #333;" 
+                          th:text="${#temporals.format(produccion.fechaProduccion, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #666; display: block; margin-bottom: 5px;">Registrado por:</strong>
+                    <span style="color: #333;" 
+                          th:text="${produccion.usuario != null ? produccion.usuario.nombre : 'Sistema'}"></span>
+                </div>
+                <div th:if="${produccion.observaciones != null && !produccion.observaciones.isEmpty()}">
+                    <strong style="color: #666; display: block; margin-bottom: 5px;">Observaciones:</strong>
+                    <p style="color: #333; margin: 0; padding: 10px; background: #f8f9fa; border-radius: 6px; white-space: pre-wrap;" 
+                       th:text="${produccion.observaciones}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen de Stocks -->
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h3 style="margin: 0 0 20px 0; color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📊 Resumen de Actualización de Stocks
+            </h3>
+            
+            <!-- Stock del Producto Terminado -->
+            <div style="background: #e8f5e9; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #4caf50;">
+                <h4 style="margin: 0 0 15px 0; color: #2e7d32; font-size: 1.1rem;">
+                    📦 Producto Terminado: <span th:text="${produccion.producto.nombre}"></span>
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div>
+                        <strong style="color: #666; display: block; margin-bottom: 5px;">Stock Antes:</strong>
+                        <span style="color: #333; font-size: 1.2rem; font-weight: 600;" 
+                              th:text="${stockProductoAntes + ' unidades'}"></span>
+                    </div>
+                    <div>
+                        <strong style="color: #666; display: block; margin-bottom: 5px;">Cantidad Producida:</strong>
+                        <span style="color: #2196f3; font-size: 1.2rem; font-weight: 600;" 
+                              th:text="${'+' + produccion.cantidadProducida + ' unidades'}"></span>
+                    </div>
+                    <div>
+                        <strong style="color: #666; display: block; margin-bottom: 5px;">Stock Después:</strong>
+                        <span style="color: #28a745; font-size: 1.2rem; font-weight: 600;" 
+                              th:text="${stockProductoDespues + ' unidades'}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalles de Insumos Utilizados -->
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h3 style="margin: 0 0 20px 0; color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                🧴 Insumos Utilizados y Actualización de Stocks
+            </h3>
+            
+            <div th:if="${produccion.detalles == null || #lists.isEmpty(produccion.detalles)}" 
+                 style="text-align: center; padding: 30px; color: #999;">
+                No se encontraron detalles de insumos utilizados.
+            </div>
+
+            <div th:if="${produccion.detalles != null && !#lists.isEmpty(produccion.detalles)}" 
+                 style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 12px; text-align: left; font-weight: 600; color: #555;">Insumo</th>
+                            <th style="padding: 12px; text-align: center; font-weight: 600; color: #555;">Lote</th>
+                            <th style="padding: 12px; text-align: center; font-weight: 600; color: #555;">Cantidad Utilizada</th>
+                            <th style="padding: 12px; text-align: center; font-weight: 600; color: #555;">Stock Lote (Antes → Después)</th>
+                            <th style="padding: 12px; text-align: center; font-weight: 600; color: #555;">Stock Insumo (Antes → Después)</th>
+                            <th style="padding: 12px; text-align: center; font-weight: 600; color: #555;">Costo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="detalle : ${produccion.detalles}" 
+                            style="border-bottom: 1px solid #eee; transition: background 0.2s;"
+                            onmouseover="this.style.background='#f8f9fa'" 
+                            onmouseout="this.style.background='white'">
+                            <td style="padding: 12px;">
+                                <strong style="color: #333;" 
+                                        th:text="${detalle.loteInsumo != null && detalle.loteInsumo.insumo != null ? detalle.loteInsumo.insumo.nombre : 'N/A'}"></strong>
+                                <br>
+                                <small style="color: #999;" 
+                                       th:if="${detalle.loteInsumo != null && detalle.loteInsumo.insumo != null}"
+                                       th:text="${'Unidad: ' + detalle.loteInsumo.insumo.unidad.descripcion}"></small>
+                            </td>
+                            <td style="padding: 12px; text-align: center; color: #666; font-weight: 600;" 
+                                th:text="${detalle.loteInsumo != null ? detalle.loteInsumo.numeroLote : 'N/A'}"></td>
+                            <td style="padding: 12px; text-align: center; color: #333; font-weight: 600;">
+                                <span th:if="${detalle.cantidadUtilizada != null}" 
+                                      th:text="${#numbers.formatDecimal(detalle.cantidadUtilizada, 1, 'POINT', 1, 'POINT')}"></span>
+                                <span th:if="${detalle.cantidadUtilizada == null}">0</span>
+                                <span th:if="${detalle.loteInsumo != null && detalle.loteInsumo.insumo != null}" 
+                                      th:text="' ' + ${detalle.loteInsumo.insumo.unidad.descripcion}"></span>
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                <div th:if="${detalle.cantidadLoteAntes != null && detalle.cantidadLoteDespues != null}">
+                                    <span style="color: #666;" 
+                                          th:text="${#numbers.formatDecimal(detalle.cantidadLoteAntes, 1, 'POINT', 1, 'POINT')}"></span>
+                                    <span th:if="${detalle.loteInsumo != null && detalle.loteInsumo.insumo != null}" 
+                                          th:text="' ' + ${detalle.loteInsumo.insumo.unidad.descripcion}"></span>
+                                    <span style="color: #999; margin: 0 5px;">→</span>
+                                    <span style="color: #28a745; font-weight: 600;" 
+                                          th:text="${#numbers.formatDecimal(detalle.cantidadLoteDespues, 1, 'POINT', 1, 'POINT')}"></span>
+                                    <span th:if="${detalle.loteInsumo != null && detalle.loteInsumo.insumo != null}" 
+                                          th:text="' ' + ${detalle.loteInsumo.insumo.unidad.descripcion}"></span>
+                                </div>
+                                <div th:if="${detalle.cantidadLoteAntes == null || detalle.cantidadLoteDespues == null}">
+                                    <span style="color: #999; font-style: italic;">N/A</span>
+                                </div>
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                <div th:if="${detalle.stockInsumoAntes != null && detalle.stockInsumoDespues != null}">
+                                    <span style="color: #666;" 
+                                          th:text="${#numbers.formatDecimal(detalle.stockInsumoAntes, 1, 'POINT', 1, 'POINT')}"></span>
+                                    <span th:if="${detalle.loteInsumo != null && detalle.loteInsumo.insumo != null}" 
+                                          th:text="' ' + ${detalle.loteInsumo.insumo.unidad.descripcion}"></span>
+                                    <span style="color: #999; margin: 0 5px;">→</span>
+                                    <span style="color: #dc3545; font-weight: 600;" 
+                                          th:text="${#numbers.formatDecimal(detalle.stockInsumoDespues, 1, 'POINT', 1, 'POINT')}"></span>
+                                    <span th:if="${detalle.loteInsumo != null && detalle.loteInsumo.insumo != null}" 
+                                          th:text="' ' + ${detalle.loteInsumo.insumo.unidad.descripcion}"></span>
+                                </div>
+                                <div th:if="${detalle.stockInsumoAntes == null || detalle.stockInsumoDespues == null}">
+                                    <span style="color: #999; font-style: italic;">N/A</span>
+                                </div>
+                            </td>
+                            <td style="padding: 12px; text-align: center; color: #28a745; font-weight: 600;" 
+                                th:text="${detalle.costoTotal != null ? ('$' + #numbers.formatDecimal(detalle.costoTotal, 0, 'POINT', 0, 'POINT')) : '$0'}"></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: #f8f9fa; font-weight: 600;">
+                            <td colspan="5" style="padding: 15px; text-align: right; color: #555;">
+                                Costo Total General:
+                            </td>
+                            <td style="padding: 15px; text-align: center; color: #dc3545; font-size: 1.1rem;" 
+                                th:text="${produccion.costoTotal != null ? ('$' + #numbers.formatDecimal(produccion.costoTotal, 0, 'POINT', 0, 'POINT')) : '$0'}"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${receta.id != null ? 'Editar Receta' : 'Nueva Receta'}">Receta</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var insumosData = /*[[${insumosSimple}]]*/ [];
+        
+        function agregarInsumo() {
+            const container = document.getElementById('insumos-container');
+            
+            const div = document.createElement('div');
+            div.className = 'insumo-item';
+            div.style.cssText = 'display: flex; gap: 15px; align-items: center; margin-bottom: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;';
+            
+            let selectHtml = '<select name="insumoIds" required class="form-control" style="flex: 1;"><option value="">Seleccionar Insumo</option>';
+            for (let i = 0; i < insumosData.length; i++) {
+                const insumo = insumosData[i];
+                selectHtml += '<option value="' + insumo.id + '">' + insumo.nombre + ' (' + insumo.unidad + ')</option>';
+            }
+            selectHtml += '</select>';
+            
+            div.innerHTML = selectHtml +
+                '<input type="number" name="cantidades" step="0.001" min="0.001" required placeholder="Cantidad por unidad" class="form-control" style="width: 200px;">' +
+                '<button type="button" onclick="this.parentElement.remove()" class="btn btn-danger btn-sm" style="padding: 8px 15px;">Eliminar</button>';
+            
+            container.appendChild(div);
+        }
+        /*]]>*/
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores" class="active">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Navegación del módulo de producción -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="/admin/produccion/proveedores" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🏭 Proveedores</a>
+                <a href="/admin/produccion/insumos" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🧴 Insumos</a>
+                <a href="/admin/produccion/lotes" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📦 Lotes</a>
+                <a href="/admin/produccion/recetas" class="btn-admin" style="background: #FFD700; color: #8B4513; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📑 Recetas</a>
+                <a href="/admin/produccion/producciones" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">⚙️ Producciones</a>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1 th:text="${receta.id != null ? '📑 Editar Receta' : '📑 Nueva Receta'}"></h1>
+            <a href="/admin/produccion/recetas" class="btn btn-secondary">← Volver</a>
+        </div>
+
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${success != null}" class="alert alert-success" th:text="${success}"></div>
+
+        <form th:action="@{/admin/produccion/recetas/guardar}" method="post" 
+              style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 900px;">
+            
+            <input type="hidden" name="recetaId" th:value="${receta.id}">
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #333;">Producto *</label>
+                <select name="productoId" required class="form-control" 
+                        th:value="${receta.producto != null ? receta.producto.id : ''}">
+                    <option value="">Seleccionar Producto</option>
+                    <option th:each="producto : ${productos}" 
+                            th:value="${producto.id}" 
+                            th:selected="${receta.producto != null && receta.producto.id == producto.id}"
+                            th:text="${producto.nombre}"></option>
+                </select>
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    Selecciona el producto terminado para el cual crearás la receta
+                </small>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #333;">Descripción (Opcional)</label>
+                <textarea name="descripcion" class="form-control" rows="3" 
+                          placeholder="Descripción de la receta, notas, etc."
+                          th:text="${receta.descripcion}"></textarea>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <label style="font-weight: 600; color: #333; font-size: 1.1rem;">Insumos de la Receta *</label>
+                    <button type="button" onclick="agregarInsumo()" 
+                            class="btn btn-primary" 
+                            style="padding: 8px 16px; font-size: 14px;">
+                        + Agregar Insumo
+                    </button>
+                </div>
+                
+                <div id="insumos-container">
+                    <div th:if="${receta.detalles != null && !#lists.isEmpty(receta.detalles)}" 
+                         th:each="detalle, iterStat : ${receta.detalles}" 
+                         class="insumo-item"
+                         style="display: flex; gap: 15px; align-items: center; margin-bottom: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <select name="insumoIds" required class="form-control" style="flex: 1;">
+                            <option value="">Seleccionar Insumo</option>
+                            <option th:each="insumo : ${insumos}" 
+                                    th:value="${insumo.id}" 
+                                    th:selected="${detalle.insumo != null && detalle.insumo.id == insumo.id}"
+                                    th:text="${insumo.nombre + ' (' + insumo.unidad.descripcion + ')'}"></option>
+                        </select>
+                        <input type="number" name="cantidades" step="0.001" min="0.001" required 
+                               placeholder="Cantidad por unidad" class="form-control" 
+                               style="width: 200px;"
+                               th:value="${detalle.cantidadPorUnidad}">
+                        <button type="button" onclick="this.parentElement.remove()" 
+                                class="btn btn-danger btn-sm" style="padding: 8px 15px;">Eliminar</button>
+                    </div>
+                </div>
+
+                <small style="color: #666; display: block; margin-top: 10px;">
+                    💡 <strong>Nota:</strong> La cantidad debe ser por unidad de producto. Por ejemplo, si necesitas 150 gramos de maíz para 1 arepa, ingresa 0.150 (si la unidad es KG).
+                </small>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 16px; font-weight: 600;">
+                    💾 Guardar Receta
+                </button>
+                <a href="/admin/produccion/recetas" class="btn btn-secondary" style="padding: 12px 30px; font-size: 16px;">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+
+        <!-- Inicializar con un insumo vacío si no hay detalles -->
+        <script th:if="${receta.detalles == null || #lists.isEmpty(receta.detalles)}">
+            document.addEventListener('DOMContentLoaded', function() {
+                agregarInsumo();
+            });
+        </script>
+    </div>
+</body>
+</html>
+

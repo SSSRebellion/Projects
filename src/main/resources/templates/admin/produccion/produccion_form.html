@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar Producción</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/reportes">📊 Dashboard</a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores" class="active">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Navegación del módulo de producción -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="/admin/produccion/proveedores" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🏭 Proveedores</a>
+                <a href="/admin/produccion/insumos" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">🧴 Insumos</a>
+                <a href="/admin/produccion/lotes" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📦 Lotes</a>
+                <a href="/admin/produccion/recetas" class="btn-admin" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">📑 Recetas</a>
+                <a href="/admin/produccion/producciones" class="btn-admin" style="background: #FFD700; color: #8B4513; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;">⚙️ Producciones</a>
+            </div>
+        </div>
+
+        <h1>⚙️ Registrar Nueva Producción</h1>
+
+        <div th:if="${error != null}" class="alert alert-error" th:utext="${error}"></div>
+        <div th:if="${success != null}" class="alert alert-success" th:text="${success}"></div>
+
+        <form th:action="@{/admin/produccion/producciones/registrar}" method="post" 
+              style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 900px;">
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label>Producto a Producir *</label>
+                <select name="productoId" id="productoSelect" required class="form-control" 
+                        onchange="window.location.href='/admin/produccion/producciones/nuevo?productoId=' + this.value">
+                    <option value="">-- Seleccione un producto --</option>
+                    <option th:each="producto : ${productos}" 
+                            th:value="${producto.id}" 
+                            th:text="${producto.nombre}"
+                            th:selected="${productoSeleccionado != null && productoSeleccionado.id == producto.id}">
+                    </option>
+                </select>
+            </div>
+
+            <div th:if="${receta != null}" style="background: #e8f5e9; padding: 20px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #4caf50;">
+                <h3 style="margin: 0 0 15px 0;">📑 Receta: <span th:text="${productoSeleccionado.nombre}"></span></h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #c8e6c9;">
+                            <th style="padding: 10px; text-align: left;">Insumo</th>
+                            <th style="padding: 10px; text-align: center;">Cantidad por Unidad</th>
+                            <th style="padding: 10px; text-align: center;">Stock Disponible</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="detalle : ${receta.detalles}" 
+                            th:with="stockDisponible=${stockDisponiblePorLotes != null ? stockDisponiblePorLotes.get(detalle.insumo.id) : 0.0}">
+                            <td style="padding: 10px;" th:text="${detalle.insumo.nombre}"></td>
+                            <td style="padding: 10px; text-align: center;" 
+                                th:text="${detalle.cantidadPorUnidad + ' ' + detalle.insumo.unidad.descripcion}"></td>
+                            <td style="padding: 10px; text-align: center;"
+                                th:classappend="${stockDisponible < detalle.cantidadPorUnidad} ? 'text-danger' : 'text-success'">
+                                <span th:text="${#numbers.formatDecimal(stockDisponible, 1, 1)}"></span>
+                                <span th:text="' ' + ${detalle.insumo.unidad.descripcion}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div th:if="${costoEstimado != null}" style="margin-top: 15px; font-weight: bold; color: #2e7d32;">
+                    Costo Estimado por Unidad: $<span id="costoPorUnidadTexto" th:text="${#numbers.formatDecimal(costoEstimado, 0, 'COMMA', 2, 'POINT')}"></span>
+                    <!-- Input oculto para JavaScript -->
+                    <input type="hidden" id="costoPorUnidad" th:value="${costoEstimado != null ? costoEstimado : 0}">
+                </div>
+            </div>
+
+            <div th:if="${receta == null && productoSeleccionado != null}" 
+                 style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #ffc107;">
+                <p style="margin: 0; color: #856404;">
+                    ⚠️ No existe una receta para este producto. 
+                    <a th:href="@{/admin/produccion/recetas/nuevo(productoId=${productoSeleccionado.id})}" 
+                       style="color: #856404; text-decoration: underline; font-weight: bold;">
+                        Crear receta primero
+                    </a>
+                </p>
+            </div>
+
+            <div th:if="${productoSeleccionado == null}" 
+                 style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+                <p style="margin: 0; color: #666;">
+                    Seleccione un producto para ver su receta y continuar con la producción.
+                </p>
+            </div>
+
+            <div th:if="${receta != null}" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                <div class="form-group">
+                    <label>Cantidad a Producir *</label>
+                    <input type="number" name="cantidad" min="1" required class="form-control" 
+                           placeholder="Ej: 100" id="cantidadInput" value="1">
+                </div>
+                <div class="form-group">
+                    <label>Costo Total Estimado</label>
+                    <input type="text" readonly class="form-control" id="costoTotal" 
+                           value="$0.00">
+                </div>
+            </div>
+
+            <div th:if="${receta != null}" class="form-group" style="margin-bottom: 25px;">
+                <label>Observaciones</label>
+                <textarea name="observaciones" class="form-control" rows="3" 
+                          placeholder="Notas sobre la producción..."></textarea>
+            </div>
+
+            <input type="hidden" name="productoId" th:value="${productoSeleccionado != null ? productoSeleccionado.id : ''}">
+
+            <div style="display: flex; gap: 10px;">
+                <button th:if="${receta != null}" type="submit" class="btn btn-primary">⚙️ Registrar Producción</button>
+                <a href="/admin/produccion/producciones" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            // Calcular costo total al cambiar cantidad
+            document.addEventListener('DOMContentLoaded', function() {
+                const cantidadInput = document.getElementById('cantidadInput');
+                const costoTotalInput = document.getElementById('costoTotal');
+                const costoPorUnidadInput = document.getElementById('costoPorUnidad');
+                
+                if (cantidadInput && costoTotalInput && costoPorUnidadInput) {
+                    // Función para calcular y actualizar el costo total
+                    function calcularCostoTotal() {
+                        const cantidad = parseFloat(cantidadInput.value) || 0;
+                        const costoPorUnidad = parseFloat(costoPorUnidadInput.value) || 0;
+                        const costoTotal = cantidad * costoPorUnidad;
+                        
+                        // Formatear el número con separadores de miles y 2 decimales
+                        costoTotalInput.value = '$' + costoTotal.toLocaleString('es-CO', {
+                            minimumFractionDigits: 2, 
+                            maximumFractionDigits: 2
+                        });
+                    }
+                    
+                    // Calcular al cambiar la cantidad
+                    cantidadInput.addEventListener('input', calcularCostoTotal);
+                    
+                    // Calcular al cargar la página
+                    calcularCostoTotal();
+                }
+            });
+            /*]]>*/
+        </script>
+    </div>
+</body>
+</html>
+

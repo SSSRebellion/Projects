@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Pedido #<span th:text="${pedido.id}"></span> - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/admin-notifications.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/admin/reportes" style="position: relative;">
+                    📊 Dashboard
+                    <span class="notification-badge" style="display: none; position: absolute; top: -8px; right: -8px; background: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600;"></span>
+                </a>
+                <a href="/admin/inventario">📦 Inventario</a>
+                <a href="/productos/admin/lista">🛍️ Productos</a>
+                <a href="/admin/usuarios">👥 Usuarios</a>
+                <a href="/comentarios/admin">💬 Comentarios</a>
+                <a href="/admin/produccion/proveedores">🏭 Producción</a>
+                <a href="/productos">🛒 Catálogo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="margin-bottom: 2rem;">
+            <a href="/admin/reportes" class="btn btn-secondary">← Volver al Dashboard</a>
+        </div>
+
+        <div th:if="${success != null}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Encabezado del Pedido -->
+        <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h1 style="margin: 0 0 0.5rem 0; color: var(--primary-color);">
+                        Pedido #<span th:text="${pedido.id}"></span>
+                    </h1>
+                    <p style="color: var(--text-secondary); margin: 0;">
+                        <strong>Fecha:</strong> 
+                        <span th:if="${pedido.fecha != null}" th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                    </p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color);">
+                        $<span th:text="${#numbers.formatDecimal(pedido.total, 0, 'POINT', 0, 'POINT')}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información del Cliente -->
+        <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 1.5rem; color: var(--text-primary);">👤 Información del Cliente</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div>
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Nombre:</strong>
+                    <span th:text="${pedido.nombre != null ? pedido.nombre + ' ' + (pedido.apellidos != null ? pedido.apellidos : '') : (pedido.usuario != null ? pedido.usuario.nombre : 'N/A')}"></span>
+                </div>
+                <div>
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Email:</strong>
+                    <span th:text="${pedido.emailContacto != null ? pedido.emailContacto : (pedido.usuario != null ? pedido.usuario.email : 'N/A')}"></span>
+                </div>
+                <div>
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Teléfono:</strong>
+                    <span th:text="${pedido.telefono != null ? pedido.telefono : 'N/A'}"></span>
+                </div>
+                <div>
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Documento:</strong>
+                    <span th:text="${pedido.documentoCliente != null ? pedido.documentoCliente : 'N/A'}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de Domicilio -->
+        <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 1.5rem; color: var(--text-primary);">📍 Dirección de Entrega</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div>
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Dirección:</strong>
+                    <span th:text="${pedido.direccion != null ? pedido.direccion : 'N/A'}"></span>
+                </div>
+                <div th:if="${pedido.apartamento != null}">
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Apartamento:</strong>
+                    <span th:text="${pedido.apartamento}"></span>
+                </div>
+                <div>
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Barrio:</strong>
+                    <span th:text="${pedido.barrio != null ? pedido.barrio : 'N/A'}"></span>
+                </div>
+                <div>
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Ciudad:</strong>
+                    <span th:text="${pedido.ciudad != null ? pedido.ciudad : 'N/A'}"></span>
+                </div>
+                <div th:if="${pedido.servicioDomicilio != null}">
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Servicio de Domicilio:</strong>
+                    <span th:text="${pedido.servicioDomicilio}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de Pago -->
+        <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 1.5rem; color: var(--text-primary);">💳 Información de Pago</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                <div>
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Método de Pago:</strong>
+                    <span th:text="${pedido.metodoPago != null ? pedido.metodoPago : 'N/A'}"></span>
+                </div>
+                <div th:if="${pedido.banco != null}">
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Banco:</strong>
+                    <span th:text="${pedido.banco}"></span>
+                </div>
+                <div th:if="${pedido.referenciaPago != null}">
+                    <strong style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Referencia:</strong>
+                    <span style="font-family: monospace; font-weight: bold; color: var(--primary-color);" th:text="${pedido.referenciaPago}"></span>
+                </div>
+            </div>
+
+            <!-- Cambio de Estado de Pago -->
+            <div style="background: var(--bg-light); padding: 1.5rem; border-radius: var(--radius-sm); margin-top: 1.5rem;">
+                <h3 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem;">Cambiar Estado de Pago</h3>
+                <form th:action="@{/admin/pedidos/{id}/actualizar-pago(id=${pedido.id})}" method="post" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <select name="nuevoEstado" style="padding: 0.5rem 1rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color);">
+                        <option value="Pendiente" th:selected="${pedido.estadoPago == 'Pendiente'}">⏳ Pendiente</option>
+                        <option value="Aprobado" th:selected="${pedido.estadoPago == 'Aprobado'}">✅ Aprobado</option>
+                        <option value="Rechazado" th:selected="${pedido.estadoPago == 'Rechazado'}">❌ Rechazado</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm" style="padding: 0.5rem 1.5rem;">Actualizar Estado de Pago</button>
+                </form>
+                <div style="margin-top: 1rem;">
+                    <strong>Estado Actual:</strong>
+                    <span th:if="${pedido.estadoPago == 'Aprobado'}" 
+                          style="color: #4caf50; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #e8f5e9; margin-left: 0.5rem;">✅ Aprobado</span>
+                    <span th:if="${pedido.estadoPago == 'Pendiente'}" 
+                          style="color: #ff9800; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #fff3e0; margin-left: 0.5rem;">⏳ Pendiente</span>
+                    <span th:if="${pedido.estadoPago == 'Rechazado'}" 
+                          style="color: #f44336; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #ffebee; margin-left: 0.5rem;">❌ Rechazado</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cambio de Estado del Pedido -->
+        <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 1.5rem; color: var(--text-primary);">📦 Seguimiento del Pedido</h2>
+            
+            <div style="background: var(--bg-light); padding: 1.5rem; border-radius: var(--radius-sm);">
+                <h3 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem;">Cambiar Estado del Pedido</h3>
+                <form th:action="@{/admin/pedidos/{id}/actualizar-estado(id=${pedido.id})}" method="post" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <select name="nuevoEstado" style="padding: 0.5rem 1rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color);">
+                        <option value="En preparación" th:selected="${pedido.estadoPedido == 'En preparación'}">🚚 En preparación</option>
+                        <option value="Enviado" th:selected="${pedido.estadoPedido == 'Enviado'}">📦 Enviado</option>
+                        <option value="Entregado" th:selected="${pedido.estadoPedido == 'Entregado' || pedido.estadoPedido == 'Confirmado por Cliente'}">✅ Entregado</option>
+                        <option value="Confirmado por Cliente" th:selected="${pedido.estadoPedido == 'Confirmado por Cliente'}" disabled>✅ Confirmado por Cliente (Solo el cliente puede confirmar)</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1.5rem;">Actualizar Estado</button>
+                </form>
+                <div style="margin-top: 1rem;">
+                    <strong>Estado Actual:</strong>
+                    <span th:if="${pedido.estadoPedido == 'Confirmado por Cliente'}" 
+                          style="color: #1b5e20; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #c8e6c9; margin-left: 0.5rem;">✅ Confirmado por Cliente</span>
+                    <span th:if="${pedido.estadoPedido == 'Entregado'}" 
+                          style="color: #4caf50; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #e8f5e9; margin-left: 0.5rem;">✅ Entregado</span>
+                    <span th:if="${pedido.estadoPedido == 'En preparación'}" 
+                          style="color: #2196f3; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #e3f2fd; margin-left: 0.5rem;">🚚 En preparación</span>
+                    <span th:if="${pedido.estadoPedido == 'Enviado'}" 
+                          style="color: #ff9800; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #fff3e0; margin-left: 0.5rem;">📦 Enviado</span>
+                </div>
+                
+                <!-- Información de Confirmación del Cliente -->
+                <div th:if="${pedido.confirmadoPorCliente}" 
+                     style="margin-top: 1.5rem; padding: 1rem; background: #c8e6c9; border-radius: var(--radius-sm); border-left: 4px solid #2e7d32;">
+                    <h4 style="margin: 0 0 0.5rem 0; color: #1b5e20; display: flex; align-items: center; gap: 0.5rem;">
+                        ✅ Confirmación del Cliente
+                    </h4>
+                    <p style="margin: 0; color: #2e7d32;">
+                        El cliente ha confirmado la recepción del pedido el 
+                        <strong th:text="${pedido.fechaConfirmacion != null ? #temporals.format(pedido.fechaConfirmacion, 'dd/MM/yyyy HH:mm') : 'N/A'}"></strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items del Pedido -->
+        <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 1.5rem; color: var(--text-primary);">🛒 Productos del Pedido</h2>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: var(--bg-light); border-bottom: 2px solid var(--border-color);">
+                            <th style="padding: 1rem; text-align: left; font-weight: 600; color: var(--text-primary);">Producto</th>
+                            <th style="padding: 1rem; text-align: center; font-weight: 600; color: var(--text-primary);">Cantidad</th>
+                            <th style="padding: 1rem; text-align: right; font-weight: 600; color: var(--text-primary);">Precio Unit.</th>
+                            <th style="padding: 1rem; text-align: right; font-weight: 600; color: var(--text-primary);">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${pedido.items}" style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                    <img th:if="${item.producto != null && item.producto.imagen != null}" 
+                                         th:src="@{'/images/' + ${item.producto.imagen}}" 
+                                         alt="Producto"
+                                         style="width: 60px; height: 60px; object-fit: contain; border-radius: var(--radius-sm);">
+                                    <div>
+                                        <strong th:text="${item.producto != null ? item.producto.nombre : 'Producto'}"></strong>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem; text-align: center;" th:text="${item.cantidad}"></td>
+                            <td style="padding: 1rem; text-align: right;">
+                                $<span th:text="${item.producto != null && item.producto.precio != null ? #numbers.formatDecimal(item.producto.precio, 0, 'POINT', 0, 'POINT') : '0'}"></span>
+                            </td>
+                            <td style="padding: 1rem; text-align: right; font-weight: 600; color: var(--primary-color);">
+                                $<span th:text="${item.subtotal != null ? #numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'POINT') : '0'}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: var(--bg-light);">
+                            <td colspan="3" style="padding: 1rem; text-align: right; font-weight: 600;">Total:</td>
+                            <td style="padding: 1rem; text-align: right; font-size: 1.25rem; font-weight: 700; color: var(--primary-color);">
+                                $<span th:text="${#numbers.formatDecimal(pedido.total, 0, 'POINT', 0, 'POINT')}"></span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a th:href="@{/pedido/{id}/factura(id=${pedido.id})}" class="btn btn-primary">📄 Ver Factura PDF</a>
+            <a href="/admin/reportes" class="btn btn-secondary">← Volver al Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
+

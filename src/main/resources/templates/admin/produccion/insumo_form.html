@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${insumo.id != null ? 'Editar Insumo' : 'Nuevo Insumo'}">Insumo</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/produccion/insumos">🧴 Producción</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 th:text="${insumo.id != null ? 'Editar Insumo' : 'Nuevo Insumo'}">Insumo</h1>
+
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/admin/produccion/insumos/guardar}" th:object="${insumo}" method="post" 
+              style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 800px;">
+            
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" th:field="*{fechaCreacion}">
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Nombre *</label>
+                <input type="text" th:field="*{nombre}" required class="form-control">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label>Categoría *</label>
+                    <select th:field="*{categoria}" required class="form-control">
+                        <option th:value="INSUMO" th:text="'Insumo'"></option>
+                        <option th:value="EMPAQUE" th:text="'Empaque'"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Unidad de Medida *</label>
+                    <select th:field="*{unidad}" required class="form-control">
+                        <option th:value="KG" th:text="'Kilogramos (KG)'"></option>
+                        <option th:value="L" th:text="'Litros (L)'"></option>
+                        <option th:value="U" th:text="'Unidades (U)'"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label>Stock Actual *</label>
+                    <input type="number" th:field="*{stockActual}" step="0.01" min="0" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Stock Mínimo *</label>
+                    <input type="number" th:field="*{stockMinimo}" step="0.01" min="0" required class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 30px;">
+                <label>
+                    <input type="checkbox" th:field="*{perecedero}" style="margin-right: 8px;">
+                    Es perecedero (requiere fecha de vencimiento)
+                </label>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a href="/admin/produccion/insumos" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+
+
+

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido Confirmado - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div th:if="${mensaje != null}" class="alert alert-success" style="background: #4caf50; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>✅ </strong><span th:text="${mensaje}"></span>
+        </div>
+        
+        <div class="success-message">
+            <h1>✅ Pedido Confirmado</h1>
+            <p>¡Gracias por tu compra! Tu pedido ha sido procesado exitosamente.</p>
+        </div>
+
+        <div th:if="${pedido != null}" class="order-details">
+            <div class="success-box">
+                <h2>✅ Pedido Confirmado Exitosamente</h2>
+                <p class="success-text">Tu pedido ha sido procesado y el pago ha sido aprobado.</p>
+            </div>
+
+            <div class="order-info-box">
+                <h2>📋 Detalles del Pedido</h2>
+                <p><strong>Número de Pedido:</strong> #<span th:text="${pedido.id}"></span></p>
+                <p><strong>Fecha:</strong> <span th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></span></p>
+                <p><strong>Total:</strong> $<span th:text="${#numbers.formatDecimal(pedido.total, 0, 'POINT', 0, 'POINT')}"></span></p>
+            </div>
+
+            <div class="payment-info-box">
+                <h3>💳 Información de Pago</h3>
+                <p><strong>Método de Pago:</strong> <span th:text="${pedido.metodoPago != null ? pedido.metodoPago : 'N/A'}"></span></p>
+                
+                <!-- Información de tarjeta (para todos los métodos) -->
+                <div th:if="${pedido.numeroTarjeta != null && !pedido.numeroTarjeta.isEmpty()}">
+                    <p th:if="${pedido.tipoTarjeta != null && !pedido.tipoTarjeta.isEmpty()}">
+                        <strong>Tipo de Tarjeta:</strong> <span th:text="${pedido.tipoTarjeta}"></span>
+                    </p>
+                    <p>
+                        <strong>Tarjeta:</strong> 
+                        <code style="background: #f0f0f0; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-family: monospace;" 
+                              th:text="${pedido.numeroTarjeta}"></code>
+                    </p>
+                    <p th:if="${pedido.nombreTarjeta != null && !pedido.nombreTarjeta.isEmpty()}">
+                        <strong>Titular:</strong> <span th:text="${pedido.nombreTarjeta}"></span>
+                    </p>
+                </div>
+                
+                <p th:if="${pedido.banco != null && !pedido.banco.isEmpty()}">
+                    <strong>Banco:</strong> <span th:text="${pedido.banco}"></span>
+                </p>
+                <p th:if="${pedido.referenciaPago != null}">
+                    <strong>Referencia de Pago:</strong> 
+                    <code style="background: #f0f0f0; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-family: monospace;" 
+                          th:text="${pedido.referenciaPago}"></code>
+                </p>
+                <p>
+                    <strong>Estado del Pago:</strong> 
+                    <span th:if="${pedido.estadoPago == 'Aprobado'}" 
+                          style="color: #4caf50; font-weight: bold;">✅ Aprobado</span>
+                    <span th:if="${pedido.estadoPago == 'Pendiente'}" 
+                          style="color: #ff9800; font-weight: bold;">⏳ Pendiente</span>
+                </p>
+            </div>
+
+            <h3>Productos:</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${pedido.items}">
+                        <td th:text="${item.producto.nombre}"></td>
+                        <td th:text="${item.cantidad}"></td>
+                        <td>$<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'POINT')}"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div th:if="${pedido.direccion != null}" class="delivery-info">
+                <h3>🚚 Información de Domicilio</h3>
+                <p><strong>Dirección:</strong> <span th:text="${pedido.direccion}"></span></p>
+                <p th:if="${pedido.apartamento != null && !pedido.apartamento.isEmpty()}">
+                    <strong>Apartamento/Oficina:</strong> <span th:text="${pedido.apartamento}"></span>
+                </p>
+                <p th:if="${pedido.barrio != null && !pedido.barrio.isEmpty()}">
+                    <strong>Barrio:</strong> <span th:text="${pedido.barrio}"></span>
+                </p>
+                <p><strong>Ciudad:</strong> <span th:text="${pedido.ciudad}"></span></p>
+                <p><strong>Teléfono:</strong> <span th:text="${pedido.telefono}"></span></p>
+                <p>
+                    <strong>Estado del Pedido:</strong> 
+                    <span th:if="${pedido.estadoPedido == 'Entregado'}" 
+                          style="color: #4caf50; font-weight: bold;">✅ Entregado</span>
+                    <span th:if="${pedido.estadoPedido == 'En preparación'}" 
+                          style="color: #2196f3; font-weight: bold;">🚚 En preparación</span>
+                    <span th:if="${pedido.estadoPedido == 'Enviado'}" 
+                          style="color: #ff9800; font-weight: bold;">📦 Enviado</span>
+                </p>
+                <p th:if="${pedido.servicioDomicilio != null}">
+                    <strong>Servicio de Entrega:</strong> 
+                    <span th:text="${pedido.servicioDomicilio}"></span>
+                </p>
+                <p th:if="${pedido.servicioDomicilio == null}" class="alert alert-info">
+                    ⚠️ Aún no has seleccionado el servicio de domicilio
+                </p>
+            </div>
+
+            <div class="action-buttons" style="margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <div th:if="${factura != null}" class="invoice-section">
+                    <a th:href="@{/pedido/descargar-factura/{id}(id=${pedido.id})}" 
+                       class="btn btn-descargar">📄 Descargar Factura PDF</a>
+                </div>
+                
+                <div th:if="${pedido.servicioDomicilio == null}" class="delivery-service-section">
+                    <button onclick="mostrarServiciosDomicilio()" class="btn btn-primary">
+                        🛵 Seleccionar Servicio de Domicilio
+                    </button>
+                    
+                    <div id="serviciosDomicilio" style="display: none; margin-top: 15px;">
+                        <h4>Elige tu servicio de entrega:</h4>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                            <form th:action="@{/pedido/actualizar-servicio/{id}(id=${pedido.id})}" method="post" style="display: inline;">
+                                <input type="hidden" name="servicioDomicilio" value="Rappi">
+                                <button type="submit" class="btn" style="background: #00d4aa; color: white;">
+                                    🛵 Rappi
+                                </button>
+                            </form>
+                            <form th:action="@{/pedido/actualizar-servicio/{id}(id=${pedido.id})}" method="post" style="display: inline;">
+                                <input type="hidden" name="servicioDomicilio" value="Uber Eats">
+                                <button type="submit" class="btn" style="background: #06c167; color: white;">
+                                    🍔 Uber Eats
+                                </button>
+                            </form>
+                            <form th:action="@{/pedido/actualizar-servicio/{id}(id=${pedido.id})}" method="post" style="display: inline;">
+                                <input type="hidden" name="servicioDomicilio" value="Kick Buttowski">
+                                <button type="submit" class="btn" style="background: #ff6b00; color: white;">
+                                    🏍️ Kick Buttowski
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function mostrarServiciosDomicilio() {
+                    var div = document.getElementById('serviciosDomicilio');
+                    if (div.style.display === 'none') {
+                        div.style.display = 'block';
+                    } else {
+                        div.style.display = 'none';
+                    }
+                }
+            </script>
+        </div>
+
+        <div class="actions">
+            <a href="/productos" class="btn">Volver al Catálogo</a>
+        </div>
+    </div>
+</body>
+</html>

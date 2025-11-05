@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Favoritos - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/cart-toast.js}" defer></script>
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+    <script th:src="@{/js/favorites.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            
+            <!-- Menú de Navegación -->
+            <nav class="nav-menu">
+                <a href="/">Inicio</a>
+                <a href="/productos">Catálogo</a>
+                <span sec:authorize="isAuthenticated()">
+                    <a href="/mis-pedidos">Mis Pedidos</a>
+                </span>
+            </nav>
+            
+            <!-- Iconos y Acciones -->
+            <div class="nav-icons">
+                <span sec:authorize="isAuthenticated()">
+                    <a href="/carrito" class="nav-icon cart-link">
+                        🛒
+                        <span class="cart-badge" id="cartBadge" style="display: none;"></span>
+                    </a>
+                    <a href="/favoritos" class="favorites" style="color: var(--primary);">
+                        Favoritos ❤️
+                    </a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                    <span sec:authorize="hasAuthority('ROLE_ADMIN')">
+                        <a href="/admin/reportes" class="btn-admin">Administrador</a>
+                    </span>
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-logout">Cerrar Sesión</button>
+                    </form>
+                </span>
+                <span sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="nav-link">Iniciar Sesión</a>
+                    <a href="/register" class="nav-link">Registrarse</a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 2.5rem;">❤️</span>
+                <span>Mis Favoritos</span>
+            </h1>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+                Productos que has guardado como favoritos
+            </p>
+        </div>
+
+        <div th:if="${favoritos != null && !#lists.isEmpty(favoritos)}" class="product-grid">
+            <div class="product-card" th:each="favorito : ${favoritos}">
+                <div class="product-image-wrapper">
+                    <img th:src="@{/images/{img}(img=${favorito.producto.imagen})}" 
+                         th:alt="${favorito.producto.nombre}"
+                         onerror="this.src='https://via.placeholder.com/300x200?text=Producto'">
+                    <button class="favorite-btn is-favorite" 
+                            th:data-producto-id="${favorito.producto.id}"
+                            onclick="toggleFavorite(this, event)"
+                            title="Quitar de favoritos">
+                        <span class="favorite-icon">❤️</span>
+                    </button>
+                </div>
+                <div class="product-card-content">
+                    <h4 th:text="${favorito.producto.nombre}"></h4>
+                    <p class="product-description" th:text="${favorito.producto.descripcion}"></p>
+                    <div class="product-info">
+                        <strong class="price">$<span th:text="${#numbers.formatDecimal(favorito.producto.precio, 0, 'POINT', 0, 'POINT')}"></span></strong>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <a th:href="@{/productos/{id}(id=${favorito.producto.id})}" class="btn btn-product">Ver Detalles</a>
+                        <a th:href="@{/carrito/agregar/{id}(id=${favorito.producto.id})}" class="btn btn-primary">Agregar al Carrito</a>
+                    </div>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                        Agregado el <span th:text="${#temporals.format(favorito.fechaAgregado, 'dd/MM/yyyy')}"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${favoritos == null || #lists.isEmpty(favoritos)}" 
+             class="empty-state"
+             style="text-align: center; padding: 4rem 2rem; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
+            <div style="font-size: 5rem; margin-bottom: 1rem;">❤️</div>
+            <h2 style="margin-bottom: 1rem; color: var(--text-primary);">No tienes favoritos aún</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                Explora nuestro catálogo y guarda tus productos favoritos haciendo clic en el corazón ❤️
+            </p>
+            <a href="/productos" class="btn btn-primary btn-large">
+                Explorar Catálogo
+            </a>
+        </div>
+    </div>
+</body>
+</html>
+

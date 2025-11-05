@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColombiArepas - Inicio</title>
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script th:src="@{/js/cart-toast.js}" defer></script>
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+    <style>
+        /* Ofertas Flotantes */
+        .floating-offer {
+            position: fixed;
+            z-index: 9999 !important;
+            max-width: 180px;
+            width: 180px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 0 0 2px rgba(220, 53, 69, 0.1);
+            overflow: hidden;
+            animation: floatAnimation 4s ease-in-out infinite;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid rgba(220, 53, 69, 0.2);
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        .floating-offer.left {
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation-name: floatLeft;
+        }
+        
+        .floating-offer.right {
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation-name: floatRight;
+        }
+        
+        .floating-offer:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 15px 40px rgba(220, 53, 69, 0.3), 0 0 0 3px rgba(220, 53, 69, 0.2);
+            border-color: rgba(220, 53, 69, 0.4);
+        }
+        
+        .floating-offer.hidden {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transform: translateY(-50%) scale(0.7);
+            pointer-events: none;
+        }
+        
+        .offer-close-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            background: #dc3545 !important;
+            color: white;
+            border: none;
+            border-radius: 2px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: all 0.2s ease;
+            line-height: 1;
+            padding: 0;
+            box-shadow: 0 2px 6px rgba(220, 53, 69, 0.4);
+        }
+        
+        .offer-close-btn:hover {
+            background: #c82333 !important;
+            transform: rotate(90deg);
+            box-shadow: 0 3px 10px rgba(220, 53, 69, 0.6);
+        }
+        
+        .floating-offer-link {
+            display: inline-block;
+            width: auto;
+            height: auto;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            background: transparent;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .floating-offer-link:hover {
+            text-decoration: none;
+        }
+        
+        .floating-offer-link .floating-offer {
+            width: 180px;
+            height: auto;
+        }
+        
+        .offer-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            max-height: 250px;
+        }
+        
+        .floating-offer:hover .offer-image {
+            transform: scale(1.02);
+        }
+        
+        .offer-badge {
+            position: absolute;
+            top: 35px;
+            left: 8px;
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.5);
+            z-index: 5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            animation: pulseBadge 2s ease-in-out infinite;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .floating-offer.right .offer-badge {
+            right: 8px;
+            left: auto;
+        }
+        
+        /* Animaciones */
+        @keyframes floatLeft {
+            0%, 100% {
+                transform: translateY(-50%) translateX(0) rotate(-1deg);
+            }
+            50% {
+                transform: translateY(-52%) translateX(-8px) rotate(1deg);
+            }
+        }
+        
+        @keyframes floatRight {
+            0%, 100% {
+                transform: translateY(-50%) translateX(0) rotate(1deg);
+            }
+            50% {
+                transform: translateY(-52%) translateX(8px) rotate(-1deg);
+            }
+        }
+        
+        @keyframes floatAnimation {
+            0%, 100% {
+                transform: translateY(-50%);
+            }
+            50% {
+                transform: translateY(-52%);
+            }
+        }
+        
+        @keyframes pulseBadge {
+            0%, 100% {
+                box-shadow: 0 4px 15px rgba(220, 53, 69, 0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 6px 20px rgba(220, 53, 69, 0.7);
+                transform: scale(1.03);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .floating-offer {
+                max-width: 150px;
+                width: 150px;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .floating-offer {
+                max-width: 140px;
+                width: 140px;
+            }
+            
+            .floating-offer.left {
+                left: 8px;
+            }
+            
+            .floating-offer.right {
+                right: 8px;
+            }
+            
+            .offer-badge {
+                font-size: 10px;
+                padding: 5px 10px;
+                top: 30px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .floating-offer {
+                display: none !important;
+            }
+        }
+        
+        /* Asegurar que los contenedores no tengan fondo blanco ni ocupen espacio */
+        div[th\:if]:has(.floating-offer-link),
+        div[th\:if]:has(.floating-offer) {
+            background: transparent !important;
+            display: block !important;
+            width: auto !important;
+            height: auto !important;
+            position: fixed !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            line-height: 0 !important;
+            max-width: none !important;
+            max-height: none !important;
+        }
+        
+        div[th\:if] > .floating-offer-link {
+            display: block !important;
+            width: auto !important;
+            height: auto !important;
+            background: transparent !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            position: relative;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        
+        .floating-offer-link {
+            display: block !important;
+            width: auto !important;
+            height: auto !important;
+            background: transparent !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            position: relative;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        
+        [data-theme="dark"] .floating-offer {
+            background: #2d3748;
+            border-color: rgba(220, 53, 69, 0.3);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(220, 53, 69, 0.15);
+        }
+        
+        [data-theme="dark"] .floating-offer:hover {
+            box-shadow: 0 20px 60px rgba(220, 53, 69, 0.4), 0 0 0 4px rgba(220, 53, 69, 0.25);
+            border-color: rgba(220, 53, 69, 0.5);
+        }
+        
+        [data-theme="dark"] .offer-close-btn {
+            background: rgba(0, 0, 0, 0.8);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        [data-theme="dark"] .offer-badge {
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Bloque Moderno de Redes Sociales */
+        .social-media-modern {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .social-icon-modern {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffb300 0%, #d32f2f 100%);
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .social-icon-modern::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease;
+        }
+        
+        .social-icon-modern:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .social-icon-modern i {
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+        
+        .social-icon-modern:hover {
+            transform: translateY(-5px) scale(1.15);
+            box-shadow: 0 8px 20px rgba(211, 47, 47, 0.4);
+        }
+        
+        .social-icon-modern:hover i {
+            transform: rotate(10deg) scale(1.1);
+        }
+        
+        /* Colores específicos por red social */
+        .social-icon-modern.facebook:hover {
+            background: linear-gradient(135deg, #1877f2 0%, #0d5bd8 100%);
+            box-shadow: 0 8px 20px rgba(24, 119, 242, 0.4);
+        }
+        
+        .social-icon-modern.instagram:hover {
+            background: linear-gradient(135deg, #e4405f 0%, #c13584 50%, #833ab4 100%);
+            box-shadow: 0 8px 20px rgba(225, 48, 108, 0.4);
+        }
+        
+        .social-icon-modern.whatsapp:hover {
+            background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+        }
+        
+        .social-icon-modern.tiktok:hover {
+            background: linear-gradient(135deg, #000000 0%, #ff0050 100%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .social-media-modern {
+                gap: 0.75rem;
+                padding: 1rem;
+            }
+            
+            .social-icon-modern {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .social-media-modern {
+                gap: 0.5rem;
+                padding: 0.75rem;
+            }
+            
+            .social-icon-modern {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+        }
+        
+        /* Estilos para modo oscuro */
+        [data-theme="dark"] .social-media-modern {
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        [data-theme="dark"] .social-icon-modern {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Iconos de Redes Sociales en Navbar */
+        .nav-social-icons {
+            display: flex !important;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: 1rem;
+            padding-right: 1rem;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Los colores se manejan desde style.css para modo día */
+        .nav-social-icon {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-decoration: none !important;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        .nav-social-icon i {
+            display: inline-block !important;
+            visibility: visible !important;
+        }
+        
+        /* Hover mantiene los colores originales en modo día */
+        .nav-social-icon.facebook:hover {
+            background: #1565c0 !important;
+            transform: translateY(-2px) scale(1.1);
+        }
+        
+        .nav-social-icon.instagram:hover {
+            background: linear-gradient(135deg, #d91f4a 0%, #b02a6f 50%, #6b2a8f 100%) !important;
+            transform: translateY(-2px) scale(1.1);
+        }
+        
+        .nav-social-icon.whatsapp:hover {
+            background: #20ba5a !important;
+            transform: translateY(-2px) scale(1.1);
+        }
+        
+        .nav-social-icon.tiktok:hover {
+            background: #ff0050 !important;
+            transform: translateY(-2px) scale(1.1);
+        }
+        
+        /* Responsive para iconos de redes en navbar */
+        @media (max-width: 1024px) {
+            .nav-social-icons {
+                gap: 0.4rem;
+                margin-right: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            
+            .nav-social-icon {
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-social-icons {
+                gap: 0.3rem;
+                margin-right: 0.5rem;
+                padding-right: 0.5rem;
+                border-right: none;
+            }
+            
+            .nav-social-icon {
+                width: 26px;
+                height: 26px;
+                font-size: 11px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .nav-social-icons {
+                order: -1;
+                margin-right: 0;
+                padding-right: 0;
+                margin-bottom: 0.5rem;
+                width: 100%;
+                justify-content: center;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                padding-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            
+            <!-- Botón hamburguesa para móvil -->
+            <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon">☰</span>
+            </button>
+            
+            <!-- Menú colapsable -->
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <!-- Menú de Navegación -->
+                <nav class="nav-menu">
+                    <a href="/#productos">Productos</a>
+                    <a href="/#contacto">Contacto</a>
+                    <a th:href="@{/productos}" class="nav-catalog-link">Catálogo Completo</a>
+                    <span sec:authorize="isAuthenticated()">
+                        <a href="/mis-pedidos">Mis Pedidos</a>
+                    </span>
+                </nav>
+                
+                <!-- Iconos y Acciones -->
+                <div class="nav-icons">
+                    <!-- Redes Sociales -->
+                    <div class="nav-social-icons">
+                        <a href="https://www.facebook.com/ColombiArepas" target="_blank" rel="noopener" class="nav-social-icon facebook" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.instagram.com/ColombiArepas" target="_blank" rel="noopener" class="nav-social-icon instagram" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/573001112233" target="_blank" rel="noopener" class="nav-social-icon whatsapp" aria-label="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/@ColombiArepas" target="_blank" rel="noopener" class="nav-social-icon tiktok" aria-label="TikTok">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                    
+                    <span sec:authorize="isAuthenticated()">
+                        <a href="/carrito" class="nav-icon cart-link">
+                            🛒
+                            <span class="cart-badge" id="cartBadge" style="display: none;"></span>
+                        </a>
+                        <a href="/favoritos" class="favorites">
+                            Favoritos ❤️
+                        </a>
+                        <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                            🌙
+                        </button>
+                        <span sec:authorize="hasAuthority('ROLE_ADMIN')">
+                            <a href="/admin/reportes" class="btn-admin">Administrador</a>
+                        </span>
+                        <form th:action="@{/logout}" method="post" style="display:inline;">
+                            <button type="submit" class="btn-logout">Cerrar Sesión</button>
+                        </form>
+                    </span>
+                    <span sec:authorize="!isAuthenticated()">
+                        <a href="/login" class="btn btn-login">Iniciar Sesión</a>
+                        <a href="/register" class="btn btn-register">Registrarse</a>
+                        <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                            🌙
+                        </button>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Ofertas Flotantes -->
+    <div th:if="${ofertaEspecialId != null}" style="position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 9999; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; width: auto !important; height: auto !important; display: block !important; line-height: 0;">
+        <a th:href="@{/productos/{id}(id=${ofertaEspecialId})}" class="floating-offer-link" style="display: block; width: auto; height: auto; background: transparent !important; margin: 0; padding: 0; border: none !important;">
+            <div class="floating-offer left" id="floatingOfferLeft">
+                <button class="offer-close-btn" onclick="event.preventDefault(); event.stopPropagation(); closeFloatingOffer('floatingOfferLeft')" aria-label="Cerrar oferta">×</button>
+                <div class="offer-badge">🔥 OFERTA</div>
+                <img src="/images/oferta-especial.png" alt="Oferta Especial" class="offer-image" onerror="console.error('Error cargando imagen izquierda'); this.src='/css/js/images/ofertas/oferta especial.png';">
+            </div>
+        </a>
+    </div>
+    <div class="floating-offer left" id="floatingOfferLeftNoLink" th:if="${ofertaEspecialId == null}" style="position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 9999;">
+        <button class="offer-close-btn" onclick="closeFloatingOffer('floatingOfferLeftNoLink')" aria-label="Cerrar oferta">×</button>
+        <div class="offer-badge">🔥 OFERTA</div>
+        <img src="/images/oferta-especial.png" alt="Oferta Especial" class="offer-image" onerror="console.error('Error cargando imagen izquierda'); this.src='/css/js/images/ofertas/oferta especial.png';">
+    </div>
+    
+    <div th:if="${ofertaTortillaId != null}" style="position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 9999; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; width: auto !important; height: auto !important; display: block !important; line-height: 0;">
+        <a th:href="@{/productos/{id}(id=${ofertaTortillaId})}" class="floating-offer-link" style="display: block; width: auto; height: auto; background: transparent !important; margin: 0; padding: 0; border: none !important;">
+            <div class="floating-offer right" id="floatingOfferRight">
+                <button class="offer-close-btn" onclick="event.preventDefault(); event.stopPropagation(); closeFloatingOffer('floatingOfferRight')" aria-label="Cerrar oferta">×</button>
+                <div class="offer-badge">⭐ PROMO</div>
+                <img src="/images/trotilla.jpg" alt="Oferta Tortilla" class="offer-image" onerror="console.error('Error cargando imagen derecha'); this.src='/css/js/images/ofertas/trotilla.jpg';">
+            </div>
+        </a>
+    </div>
+    <div class="floating-offer right" id="floatingOfferRightNoLink" th:if="${ofertaTortillaId == null}" style="position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 9999;">
+        <button class="offer-close-btn" onclick="closeFloatingOffer('floatingOfferRightNoLink')" aria-label="Cerrar oferta">×</button>
+        <div class="offer-badge">⭐ PROMO</div>
+        <img src="/images/trotilla.jpg" alt="Oferta Tortilla" class="offer-image" onerror="console.error('Error cargando imagen derecha'); this.src='/css/js/images/ofertas/trotilla.jpg';">
+    </div>
+
+    <!-- Hero Section con Glassmorphism -->
+    <section class="hero-section-modern">
+        <div class="animated-background"></div>
+        <div class="hero-content-modern">
+            <div class="hero-logo-modern">
+                <img src="/images/logo.png" alt="ColombiArepas Logo" class="hero-logo-img" onerror="this.style.display='none';">
+            </div>
+            <h1 class="hero-title-modern">ColombiArepas</h1>
+            <p class="hero-tagline">"Sabores que unen corazones, tradición en cada bocado"</p>
+            <p class="hero-subtitle-modern">Deliciosas arepas, 100% artesanales, sin químicos, con conservantes naturales para que las disfrutes en tu mesa y con tu familia.</p>
+            <div class="hero-cta">
+                <a th:href="@{/productos}" class="btn btn-hero-primary">
+                    <span>Explorar Catálogo</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Gallery de Imágenes con Glassmorphism -->
+        <div class="hero-gallery">
+            <div class="glass-card">
+                <div class="glass-card-inner">
+                    <img src="/css/js/images/interfax/arepas.png" alt="Arepas Artesanales" class="gallery-image" onerror="this.src='/images/arepas.png';">
+                    <div class="glass-overlay">
+                        <h3>Artesanales</h3>
+                        <p>Hecho a mano</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card">
+                <div class="glass-card-inner">
+                    <img src="/css/js/images/interfax/arepas 2.png" alt="Arepas Tradicionales" class="gallery-image" onerror="this.src='/images/arepas 2.png';">
+                    <div class="glass-overlay">
+                        <h3>Tradicionales</h3>
+                        <p>Sabor auténtico</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card">
+                <div class="glass-card-inner">
+                    <img src="/css/js/images/interfax/arepas 4.png" alt="Arepas Frescas" class="gallery-image" onerror="this.src='/images/arepas 4.png';">
+                    <div class="glass-overlay">
+                        <h3>Frescas</h3>
+                        <p>100% Natural</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card">
+                <div class="glass-card-inner">
+                    <img src="/css/js/images/interfax/messi colombiano.png" alt="Messi Colombiano" class="gallery-image" onerror="this.src='/images/messi colombiano.png';">
+                    <div class="glass-overlay">
+                        <h3>Únicas</h3>
+                        <p>Hechas con amor</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Productos Destacados -->
+    <section id="productos" class="products-section">
+        <div class="container">
+            <h2 class="section-title">Nuestros Productos Destacados</h2>
+            <p class="section-subtitle">Sabores auténticos de Colombia, hechos con amor y tradición</p>
+
+            <div class="product-grid" th:if="${productos != null && !#lists.isEmpty(productos)}">
+                <div class="product-card" th:each="producto : ${productos}">
+                    <div class="product-image-wrapper">
+                        <img th:src="@{/images/{img}(img=${producto.imagen})}" 
+                             th:alt="${producto.nombre}"
+                             onerror="this.src='https://via.placeholder.com/300x200?text=Producto'">
+                    </div>
+                    <div class="product-card-content">
+                        <h4 th:text="${producto.nombre}"></h4>
+                        <p class="product-description" th:text="${producto.descripcion}"></p>
+                        <div class="product-info">
+                            <strong class="price">$<span th:text="${#numbers.formatDecimal(producto.precio, 0, 'POINT', 0, 'POINT')}"></span></strong>
+                        </div>
+                        <a th:href="@{/productos/{id}(id=${producto.id})}" class="btn btn-product">Ver Detalles</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="catalog-button-wrapper">
+                <a th:href="@{/productos}" class="btn btn-large btn-primary">
+                    <span>Conoce Todo Nuestro Catálogo</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Beneficios -->
+    <section class="benefits-section" style="padding: 4rem 20px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(255, 215, 0, 0.05) 100%);">
+        <div class="container">
+            <h2 class="section-title">✨ ¿Por qué elegirnos?</h2>
+            <p class="section-subtitle">Lo que nos hace diferentes</p>
+            
+            <div class="benefits-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto;">
+                <div class="benefit-card" style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; transition: var(--transition);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🌾</div>
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-color); font-size: 1.5rem;">100% Artesanales</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.7;">Elaboradas completamente a mano, siguiendo técnicas tradicionales colombianas.</p>
+                </div>
+                
+                <div class="benefit-card" style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; transition: var(--transition);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🌿</div>
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-color); font-size: 1.5rem;">Ingredientes Naturales</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.7;">Solo utilizamos ingredientes naturales, sin conservantes ni químicos artificiales.</p>
+                </div>
+                
+                <div class="benefit-card" style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; transition: var(--transition);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🚚</div>
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-color); font-size: 1.5rem;">Envíos a Todo el País</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.7;">Llevamos nuestros productos a todas las ciudades principales de Colombia.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Visión y Misión -->
+    <section class="mission-vision-section">
+        <div class="container">
+            <div class="mission-vision-grid">
+                <div class="mission-card">
+                    <div class="icon-wrapper">🎯</div>
+                    <h3>Misión</h3>
+                    <p>Ofrecer arepas 100% artesanales, elaboradas con ingredientes naturales y tradicionales, manteniendo la esencia y el sabor auténtico de Colombia, para que cada familia pueda disfrutar de la mejor calidad en su mesa.</p>
+                </div>
+                <div class="vision-card">
+                    <div class="icon-wrapper">🌟</div>
+                    <h3>Visión</h3>
+                    <p>Ser la marca líder en producción y distribución de arepas artesanales, reconocida por su calidad, sabor auténtico y compromiso con la tradición colombiana, expandiendo nuestro legado culinario a todos los rincones.</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="/nosotros" class="btn btn-primary">Conoce más sobre nosotros</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Contacto -->
+    <section id="contacto" class="contact-section">
+        <div class="container">
+            <h2 class="section-title">📞 Contáctanos</h2>
+            <p class="section-subtitle">Estamos aquí para servirte</p>
+
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <div class="contact-icon">📱</div>
+                    <h3>Teléfonos</h3>
+                    <p><strong>Celular:</strong> +57 300 123 4567</p>
+                    <p><strong>Fijo:</strong> (601) 234 5678</p>
+                    <p><strong>WhatsApp:</strong> +57 300 123 4567</p>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">📍</div>
+                    <h3>Ubicación</h3>
+                    <p>Calle 50 #46-50, Barrio El Poblado</p>
+                    <p>Medellín, Antioquia, Colombia</p>
+                    <a href="https://maps.google.com" target="_blank" class="btn btn-small">Ver en Mapa</a>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">🕒</div>
+                    <h3>Horarios de Atención</h3>
+                    <p><strong>Lunes - Viernes:</strong> 7:00 AM - 8:00 PM</p>
+                    <p><strong>Sábados:</strong> 8:00 AM - 6:00 PM</p>
+                    <p><strong>Domingos:</strong> 9:00 AM - 4:00 PM</p>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">✉️</div>
+                    <h3>Email</h3>
+                    <p><strong>Contacto:</strong> colombiarepas622@gmail.com</p>
+                    <p><strong>WhatsApp:</strong> +57 300 123 4567</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                        <img src="/images/logo.png" alt="ColombiArepas" style="height: 40px; width: auto;" onerror="this.style.display='none';">
+                        <h4 style="margin: 0;">ColombiArepas</h4>
+                    </div>
+                    <p style="margin-bottom: 1rem;">Arepas artesanales 100% colombianas, elaboradas con amor y tradición familiar.</p>
+                    <p style="font-size: 0.875rem; color: rgba(255,255,255,0.6);">
+                        "Sabores que unen corazones, tradición en cada bocado"
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Enlaces Rápidos</h4>
+                    <a href="/">Inicio</a>
+                    <a href="/productos">Catálogo Completo</a>
+                    <a href="/#productos">Productos Destacados</a>
+                    <a href="/#contacto">Contacto</a>
+                    <a href="/nosotros">Nosotros</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Información Legal</h4>
+                    <a href="/politicas/privacidad">Política de Privacidad</a>
+                    <a href="/politicas/terminos">Términos y Condiciones</a>
+                    <a href="/politicas/envios">Política de Envíos</a>
+                    <a href="/politicas/devoluciones">Política de Devoluciones</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <p style="margin-bottom: 0.5rem;">
+                        <strong>📍 Dirección:</strong><br>
+                        Calle 50 #46-50, Barrio El Poblado<br>
+                        Medellín, Antioquia, Colombia
+                    </p>
+                    <p style="margin-bottom: 0.5rem;">
+                        <strong>📱 Teléfono:</strong><br>
+                        +57 300 123 4567
+                    </p>
+                    <p style="margin-bottom: 1.5rem;">
+                        <strong>✉️ Email:</strong><br>
+                        colombiarepas622@gmail.com
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 style="margin-top: 0;">Síguenos en nuestras redes sociales</h4>
+                    <div class="social-media-modern">
+                        <a href="https://www.facebook.com/ColombiArepas" target="_blank" rel="noopener" class="social-icon-modern facebook" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.instagram.com/ColombiArepas" target="_blank" rel="noopener" class="social-icon-modern instagram" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/573001112233" target="_blank" rel="noopener" class="social-icon-modern whatsapp" aria-label="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/@ColombiArepas" target="_blank" rel="noopener" class="social-icon-modern tiktok" aria-label="TikTok">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 ColombiArepas. Todos los derechos reservados. | 
+                   <a href="/politicas/privacidad" style="color: rgba(255,255,255,0.7);">Privacidad</a> | 
+                   <a href="/politicas/terminos" style="color: rgba(255,255,255,0.7);">Términos</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Cerrar ofertas flotantes
+        function closeFloatingOffer(offerId, saveToStorage = true) {
+            const offer = document.getElementById(offerId);
+            const offerLink = offer ? offer.closest('.floating-offer-link') : null;
+            const offerContainer = offer ? offer.closest('div[th\\:if]') : null;
+            
+            if (offer) {
+                offer.classList.add('hidden');
+                // Guardar en localStorage solo si se cierra manualmente
+                if (saveToStorage) {
+                    localStorage.setItem(offerId + '_closed', 'true');
+                }
+                
+                // Si hay un link envolviendo la oferta, también ocultarlo
+                if (offerLink) {
+                    offerLink.style.display = 'none';
+                }
+                
+                // Si hay un contenedor con th:if, ocultarlo también
+                if (offerContainer) {
+                    offerContainer.style.display = 'none';
+                }
+                
+                setTimeout(() => {
+                    offer.style.display = 'none';
+                    if (offerLink) {
+                        offerLink.style.display = 'none';
+                    }
+                    if (offerContainer) {
+                        offerContainer.style.display = 'none';
+                    }
+                }, 300);
+            }
+        }
+        
+        // Verificar si las ofertas fueron cerradas previamente y cerrar automáticamente después de 5 segundos
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Verificando ofertas flotantes...');
+            
+            // Esperar un momento para asegurar que Thymeleaf haya renderizado todo
+            setTimeout(function() {
+                console.log('Iniciando configuración de ofertas flotantes...');
+                
+                // Función auxiliar para cerrar una oferta completamente
+                function cerrarOfertaCompleta(offerElement) {
+                if (!offerElement) return;
+                
+                const offerId = offerElement.id;
+                const offerLink = offerElement.closest('.floating-offer-link');
+                const offerContainer = offerElement.closest('div[th\\:if]');
+                
+                // Ocultar el elemento principal
+                offerElement.classList.add('hidden');
+                offerElement.style.display = 'none';
+                offerElement.style.visibility = 'hidden';
+                offerElement.style.opacity = '0';
+                offerElement.style.pointerEvents = 'none';
+                
+                // Ocultar link si existe
+                if (offerLink) {
+                    offerLink.style.display = 'none';
+                    offerLink.style.visibility = 'hidden';
+                    offerLink.style.opacity = '0';
+                }
+                
+                // Ocultar contenedor si existe
+                if (offerContainer) {
+                    offerContainer.style.display = 'none';
+                    offerContainer.style.visibility = 'hidden';
+                    offerContainer.style.opacity = '0';
+                }
+                
+                console.log('Oferta cerrada completamente:', offerId);
+            }
+            
+            // Función para configurar cierre automático
+            function configurarCierreAutomatico(offerElement) {
+                if (!offerElement) return;
+                
+                const offerId = offerElement.id;
+                const wasClosed = localStorage.getItem(offerId + '_closed') === 'true';
+                
+                console.log('Configurando oferta:', offerId, 'Cerrada previamente:', wasClosed);
+                
+                // Si fue cerrada manualmente, no mostrar
+                if (wasClosed) {
+                    cerrarOfertaCompleta(offerElement);
+                    return;
+                }
+                
+                // Asegurar que está visible
+                offerElement.style.display = 'block';
+                offerElement.style.visibility = 'visible';
+                offerElement.style.opacity = '1';
+                offerElement.classList.remove('hidden');
+                
+                // Asegurar que el link y contenedor estén visibles
+                const link = offerElement.closest('.floating-offer-link');
+                const container = offerElement.closest('div[th\\:if]');
+                if (link) {
+                    link.style.display = 'block';
+                    link.style.visibility = 'visible';
+                    link.style.opacity = '1';
+                }
+                if (container) {
+                    container.style.display = 'block';
+                    container.style.visibility = 'visible';
+                    container.style.opacity = '1';
+                }
+                
+                // Guardar referencias para el setTimeout
+                const offerLinkRef = link;
+                const offerContainerRef = container;
+                
+                // Cerrar automáticamente después de 5 segundos
+                setTimeout(function() {
+                    console.log('Ejecutando cierre automático de:', offerId);
+                    
+                    // Buscar el elemento nuevamente para asegurar que existe
+                    const currentOffer = document.getElementById(offerId);
+                    
+                    // Verificar si el elemento existe y está visible
+                    if (currentOffer) {
+                        const isVisible = currentOffer.style.display !== 'none' && 
+                                        currentOffer.style.visibility !== 'hidden' &&
+                                        !currentOffer.classList.contains('hidden');
+                        
+                        if (isVisible) {
+                            cerrarOfertaCompleta(currentOffer);
+                            console.log('✅ Oferta cerrada automáticamente:', offerId);
+                        } else {
+                            console.log('⚠️ Oferta ya estaba oculta:', offerId);
+                        }
+                    } else {
+                        console.log('⚠️ Oferta no encontrada en el DOM:', offerId);
+                    }
+                }, 5000);
+            }
+            
+            // Configurar oferta izquierda
+            const leftOffer = document.getElementById('floatingOfferLeft');
+            const leftOfferNoLink = document.getElementById('floatingOfferLeftNoLink');
+            const leftOfferElement = leftOffer || leftOfferNoLink;
+            
+            if (leftOfferElement) {
+                configurarCierreAutomatico(leftOfferElement);
+            } else {
+                console.log('No se encontró oferta izquierda');
+            }
+            
+            // Configurar oferta derecha
+            const rightOffer = document.getElementById('floatingOfferRight');
+            const rightOfferNoLink = document.getElementById('floatingOfferRightNoLink');
+            const rightOfferElement = rightOffer || rightOfferNoLink;
+            
+            if (rightOfferElement) {
+                configurarCierreAutomatico(rightOfferElement);
+            } else {
+                console.log('No se encontró oferta derecha');
+            }
+            }, 100); // Esperar 100ms para que Thymeleaf renderice los elementos
+        });
+    </script>
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

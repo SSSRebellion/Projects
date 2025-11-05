@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosotros - ColombiArepas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/images/logo.png" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text">ColombiArepas</span>
+            </a>
+            <div class="nav-links">
+                <a href="/">Inicio</a>
+                <a href="/productos">Catálogo</a>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(255, 215, 0, 0.1) 100%); padding: 4rem 20px 3rem; text-align: center;">
+        <div class="container">
+            <h1 style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                Sobre Nosotros
+            </h1>
+            <p style="font-size: 1.25rem; color: var(--text-secondary); max-width: 700px; margin: 0 auto;">
+                Conoce nuestra historia, misión y valores que nos hacen únicos
+            </p>
+        </div>
+    </section>
+
+    <!-- Historia -->
+    <section style="padding: 4rem 20px; background: white;">
+        <div class="container">
+            <div style="max-width: 900px; margin: 0 auto;">
+                <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2.5rem;">📖 Nuestra Historia</h2>
+                <div style="background: var(--bg-light); padding: 3rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); line-height: 1.8;">
+                    <p style="font-size: 1.1rem; margin-bottom: 1.5rem;">
+                        <strong>ColombiArepas</strong> nació de una pasión familiar por compartir los sabores auténticos de Colombia. 
+                        Desde nuestros inicios, hemos trabajado incansablemente para llevar a tu mesa las mejores arepas artesanales, 
+                        elaboradas con ingredientes 100% naturales y siguiendo las recetas tradicionales que han pasado de generación en generación.
+                    </p>
+                    <p style="font-size: 1.1rem;">
+                        Lo que comenzó como un pequeño emprendimiento familiar en Bogotá, hoy se ha convertido en una marca reconocida 
+                        por su calidad, sabor auténtico y compromiso con la tradición culinaria colombiana. Cada arepa que producimos 
+                        lleva el amor y la dedicación de nuestras manos artesanas.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Misión y Visión -->
+    <section style="padding: 4rem 20px; background: var(--bg-light);">
+        <div class="container">
+            <div class="mission-vision-grid">
+                <div class="mission-card">
+                    <div class="icon-wrapper">🎯</div>
+                    <h3>Misión</h3>
+                    <p>Ofrecer arepas 100% artesanales, elaboradas con ingredientes naturales y tradicionales, manteniendo la esencia y el sabor auténtico de Colombia, para que cada familia pueda disfrutar de la mejor calidad en su mesa.</p>
+                </div>
+                <div class="vision-card">
+                    <div class="icon-wrapper">🌟</div>
+                    <h3>Visión</h3>
+                    <p>Ser la marca líder en producción y distribución de arepas artesanales, reconocida por su calidad, sabor auténtico y compromiso con la tradición colombiana, expandiendo nuestro legado culinario a todos los rincones.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Valores -->
+    <section style="padding: 4rem 20px; background: white;">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 3rem; font-size: 2.5rem;">💎 Nuestros Valores</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto;">
+                <div style="background: var(--bg-light); padding: 2rem; border-radius: var(--radius-lg); text-align: center; box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🌿</div>
+                    <h3 style="margin-bottom: 1rem;">Naturalidad</h3>
+                    <p style="color: var(--text-secondary);">Solo ingredientes naturales, sin conservantes artificiales ni químicos.</p>
+                </div>
+                <div style="background: var(--bg-light); padding: 2rem; border-radius: var(--radius-lg); text-align: center; box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">👨‍👩‍👧‍👦</div>
+                    <h3 style="margin-bottom: 1rem;">Tradición</h3>
+                    <p style="color: var(--text-secondary);">Recetas tradicionales que honran la herencia culinaria colombiana.</p>
+                </div>
+                <div style="background: var(--bg-light); padding: 2rem; border-radius: var(--radius-lg); text-align: center; box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">⭐</div>
+                    <h3 style="margin-bottom: 1rem;">Calidad</h3>
+                    <p style="color: var(--text-secondary);">Compromiso con la excelencia en cada producto que elaboramos.</p>
+                </div>
+                <div style="background: var(--bg-light); padding: 2rem; border-radius: var(--radius-lg); text-align: center; box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">❤️</div>
+                    <h3 style="margin-bottom: 1rem;">Pasión</h3>
+                    <p style="color: var(--text-secondary);">Amor por lo que hacemos y dedicación en cada paso del proceso.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beneficios -->
+    <section style="padding: 4rem 20px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(255, 215, 0, 0.05) 100%);">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 1rem; font-size: 2.5rem;">✨ ¿Por qué elegirnos?</h2>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 3rem; font-size: 1.1rem;">Lo que nos hace diferentes</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto;">
+                <div style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; transition: var(--transition);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🌾</div>
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-color);">100% Artesanales</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.7;">Elaboradas completamente a mano, siguiendo técnicas tradicionales colombianas.</p>
+                </div>
+                
+                <div style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; transition: var(--transition);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🌿</div>
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Ingredientes Naturales</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.7;">Solo utilizamos ingredientes naturales, sin conservantes ni químicos artificiales.</p>
+                </div>
+                
+                <div style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; transition: var(--transition);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🚚</div>
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Envíos a Todo el País</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.7;">Llevamos nuestros productos a todas las ciudades principales de Colombia.</p>
+                </div>
+                
+                <div style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; transition: var(--transition);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">👨‍🍳</div>
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Elaboración Artesanal</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.7;">Cada arepa es cuidadosamente preparada por nuestros expertos artesanos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="padding: 4rem 20px; background: white; text-align: center;">
+        <div class="container">
+            <h2 style="margin-bottom: 1rem; font-size: 2.5rem;">¿Listo para probar nuestras arepas?</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+                Explora nuestro catálogo y descubre el sabor auténtico de Colombia
+            </p>
+            <a href="/productos" class="btn btn-primary btn-large">
+                Ver Catálogo Completo
+                <span class="btn-arrow">→</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                        <img src="/images/logo.png" alt="ColombiArepas" style="height: 40px; width: auto;" onerror="this.style.display='none';">
+                        <h4 style="margin: 0;">ColombiArepas</h4>
+                    </div>
+                    <p style="margin-bottom: 1rem;">Arepas artesanales 100% colombianas, elaboradas con amor y tradición familiar.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Enlaces Rápidos</h4>
+                    <a href="/">Inicio</a>
+                    <a href="/productos">Catálogo</a>
+                    <a href="/#contacto">Contacto</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Información Legal</h4>
+                    <a href="/politicas/privacidad">Política de Privacidad</a>
+                    <a href="/politicas/terminos">Términos y Condiciones</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 ColombiArepas. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+
+
+

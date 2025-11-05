@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito de Compras - ColombiArepas</title>
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/cart-toast.js}" defer></script>
+    <script th:src="@{/js/theme-toggle.js}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <a th:href="@{/}" class="logo">
+                <img th:src="@{/images/logo.png}" alt="ColombiArepas" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span class="logo-text cart-logo-text">ColombiArepas</span>
+            </a>
+            
+            <!-- Botón hamburguesa para móvil -->
+            <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon">☰</span>
+            </button>
+            
+            <!-- Menú colapsable -->
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <!-- Menú de Navegación -->
+                <nav class="nav-menu">
+                <a th:href="@{/}">Inicio</a>
+                <a th:href="@{/productos}">Catálogo</a>
+                <a th:href="@{/carrito}" class="nav-catalog-link">Carrito</a>
+                <a th:href="@{/mis-pedidos}">Mis Pedidos</a>
+            </nav>
+            
+            <!-- Iconos y Acciones -->
+            <div class="nav-icons">
+                <span sec:authorize="isAuthenticated()">
+                    <a href="/carrito" class="nav-icon cart-link">
+                        🛒
+                        <span class="cart-badge" id="cartBadge" style="display: none;"></span>
+                    </a>
+                    <a href="/favoritos" class="favorites">
+                        Favoritos ❤️
+                    </a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                    <span sec:authorize="hasAuthority('ROLE_ADMIN')">
+                        <a th:href="@{/admin/reportes}" class="btn-admin">Administrador</a>
+                    </span>
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-logout">Cerrar Sesión</button>
+                    </form>
+                </span>
+                <span sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="btn btn-login">Iniciar Sesión</a>
+                    <a href="/register" class="btn btn-register">Registrarse</a>
+                    <button class="dark-mode-btn" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                        🌙
+                    </button>
+                </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="cart-page-header">
+            <div class="cart-header-content">
+                <h1 class="cart-main-title">🛒 Tu Carrito de Compras</h1>
+                <p class="cart-tagline">"Sabores que unen corazones, tradición en cada bocado"</p>
+            </div>
+        </div>
+
+        <div th:if="${error != null}" class="alert alert-error">
+            <strong>⚠️ Error:</strong> <span th:text="${error}"></span>
+        </div>
+
+        <div th:if="${carrito == null || carrito.items == null || #lists.isEmpty(carrito.items)}" class="empty-state">
+            <h3>🛒 Tu carrito está vacío</h3>
+            <p>No tienes productos en tu carrito aún. ¡Explora nuestro catálogo y encuentra tus arepas favoritas!</p>
+            <a th:href="@{/productos}" class="btn">Ver Catálogo</a>
+        </div>
+
+        <div th:if="${carrito != null && carrito.items != null && !#lists.isEmpty(carrito.items)}" class="cart-content-wrapper">
+            <!-- Items del carrito -->
+            <div class="cart-items-container">
+                <div th:each="item : ${carrito.items}" th:if="${item != null && item.producto != null}" class="cart-item-card">
+                    <div class="cart-item-image">
+                        <img th:if="${item.producto.imagen != null and !item.producto.imagen.isEmpty()}" 
+                             th:src="@{'/images/' + ${item.producto.imagen}}" 
+                             alt="Producto"
+                             onerror="this.src='/images/logo.png'; this.style.opacity='0.3';"/>
+                        <div th:if="${item.producto.imagen == null or item.producto.imagen.isEmpty()}" class="cart-item-placeholder">
+                            <span>📦</span>
+                        </div>
+                    </div>
+                    
+                    <div class="cart-item-details">
+                        <h3 class="cart-item-name" th:text="${item.producto.nombre != null ? item.producto.nombre : 'Producto'}"></h3>
+                        <p class="cart-item-price-unit">Precio unitario: $<span th:text="${item.producto.precio != null ? #numbers.formatDecimal(item.producto.precio, 0, 'POINT', 0, 'POINT') : '0'}"></span></p>
+                    </div>
+                    
+                    <div class="cart-item-quantity-section">
+                        <label class="quantity-label">Cantidad</label>
+                        <div class="quantity-controls-modern">
+                            <button type="button" 
+                                    class="btn-quantity btn-decrease" 
+                                    th:onclick="'updateQuantity(' + ${item.id} + ', -1)'"
+                                    title="Disminuir">−</button>
+                            <input type="number" 
+                                   class="quantity-input" 
+                                   th:value="${item.cantidad != null ? item.cantidad : 1}"
+                                   th:attr="data-item-id=${item.id}, max=${item.producto.stock != null ? item.producto.stock : 999}"
+                                   min="1"
+                                   th:onchange="'updateQuantityDirect(' + ${item.id} + ', this.value)'"
+                                   th:onblur="'validateQuantity(' + ${item.id} + ', this)'"/>
+                            <button type="button" 
+                                    class="btn-quantity btn-increase" 
+                                    th:onclick="'updateQuantity(' + ${item.id} + ', 1)'"
+                                    title="Aumentar">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="cart-item-subtotal-section">
+                        <label class="subtotal-label">Subtotal</label>
+                        <p class="cart-item-subtotal">$<span th:text="${item.subtotal != null ? #numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'POINT') : '0'}"></span></p>
+                    </div>
+                    
+                    <div class="cart-item-action">
+                               <a th:href="@{/carrito/eliminar/{id}(id=${item.id})}" 
+                                  class="btn-remove-modern" 
+                                  onclick="if(confirm('¿Estás seguro de eliminar este producto del carrito?')) { setTimeout(function() { refreshCartBadge(); }, 500); return true; } else { return false; }"
+                                  title="Eliminar">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Resumen y total -->
+            <div class="cart-summary-card">
+                <div class="cart-summary-header">
+                    <h3>Resumen del Pedido</h3>
+                </div>
+                <div class="cart-summary-content">
+                    <div class="summary-row">
+                        <span class="summary-label">Subtotal:</span>
+                        <span class="summary-value">$<span th:text="${carrito.total != null ? #numbers.formatDecimal(carrito.total, 0, 'POINT', 0, 'POINT') : '0'}"></span></span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Envío:</span>
+                        <span class="summary-value">$0</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-total">
+                        <span class="summary-label">Total:</span>
+                        <span class="summary-value-total">$<span th:text="${carrito.total != null ? #numbers.formatDecimal(carrito.total, 0, 'POINT', 0, 'POINT') : '0'}"></span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-actions-modern">
+                <a th:href="@{/productos}" class="btn-continue-shopping">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    Seguir Comprando
+                </a>
+                <a th:href="@{/pedido/resumen}" class="btn-checkout">
+                    <span>Proceder al Pago</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateQuantity(itemId, change) {
+            const input = document.querySelector('input[data-item-id="' + itemId + '"]');
+            if (!input) return;
+            
+            let currentValue = parseInt(input.value) || 1;
+            let newValue = currentValue + change;
+            const maxStock = parseInt(input.getAttribute('max')) || 999;
+            
+            if (newValue < 1) newValue = 1;
+            if (newValue > maxStock) {
+                alert('No hay suficiente stock disponible. Stock disponible: ' + maxStock);
+                newValue = maxStock;
+            }
+            
+            input.value = newValue;
+            updateQuantityDirect(itemId, newValue);
+        }
+        
+        function updateQuantityDirect(itemId, quantity) {
+            quantity = parseInt(quantity);
+            if (isNaN(quantity) || quantity < 1) {
+                quantity = 1;
+            }
+            
+            const input = document.querySelector('input[data-item-id="' + itemId + '"]');
+            const maxStock = parseInt(input ? input.getAttribute('max') : 999) || 999;
+            
+            if (quantity > maxStock) {
+                alert('No hay suficiente stock disponible. Stock disponible: ' + maxStock);
+                quantity = maxStock;
+                if (input) input.value = quantity;
+            }
+            
+            // Enviar petición al servidor
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/carrito/actualizar-cantidad/' + itemId;
+            
+            const inputQty = document.createElement('input');
+            inputQty.type = 'hidden';
+            inputQty.name = 'cantidad';
+            inputQty.value = quantity;
+            
+            // CSRF está deshabilitado, no es necesario agregar token
+            form.appendChild(inputQty);
+            document.body.appendChild(form);
+            form.submit();
+        }
+        
+        function validateQuantity(itemId, input) {
+            if (!input) return;
+            let value = parseInt(input.value);
+            if (isNaN(value) || value < 1) {
+                input.value = 1;
+                updateQuantityDirect(itemId, 1);
+            } else {
+                updateQuantityDirect(itemId, value);
+            }
+        }
+    </script>
+    <!-- Bootstrap 5.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

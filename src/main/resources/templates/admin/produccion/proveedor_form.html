@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${proveedor.id != null ? 'Editar Proveedor' : 'Nuevo Proveedor'}">Proveedor</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">ColombiArepas</a>
+            <div class="nav-links">
+                <a href="/admin/reportes">Dashboard</a>
+                <a href="/admin/produccion/proveedores">🏭 Producción</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 th:text="${proveedor.id != null ? 'Editar Proveedor' : 'Nuevo Proveedor'}">Proveedor</h1>
+
+        <div th:if="${error != null}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/admin/produccion/proveedores/guardar}" th:object="${proveedor}" method="post" 
+              style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 800px;">
+            
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" th:field="*{fechaCreacion}">
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Nombre *</label>
+                <input type="text" th:field="*{nombre}" required class="form-control">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label>Tipo Identificación *</label>
+                    <select th:field="*{tipoIdentificacion}" required class="form-control">
+                        <option value="NIT">NIT</option>
+                        <option value="CC">CC</option>
+                        <option value="CE">CE</option>
+                        <option value="PASAPORTE">Pasaporte</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Número Identificación *</label>
+                    <input type="text" th:field="*{numeroIdentificacion}" required class="form-control">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" th:field="*{telefono}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" th:field="*{email}" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Dirección</label>
+                <textarea th:field="*{direccion}" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label>Tipo Proveedor *</label>
+                    <select th:field="*{tipoProveedor}" required class="form-control">
+                        <option th:value="MA_PRIMA" th:text="'Materia Prima'"></option>
+                        <option th:value="EMPAQUE" th:text="'Empaque'"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Calificación (1-5) *</label>
+                    <input type="number" th:field="*{calificacion}" min="1" max="5" required class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 30px;">
+                <label>Estado *</label>
+                <select th:field="*{estado}" required class="form-control">
+                    <option th:value="ACTIVO" th:text="'Activo'"></option>
+                    <option th:value="INACTIVO" th:text="'Inactivo'"></option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a href="/admin/produccion/proveedores" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+
+
+
