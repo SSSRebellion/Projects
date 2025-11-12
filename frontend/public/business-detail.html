@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Negocio - QueParche</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <style>
+        /* Tema Oscuro */
+        :root {
+            --primary: #7AB730;
+            --primary-dark: #5a8f26;
+            --primary-light: #9acf4a;
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #252525;
+            --bg-card: #2a2a2a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --text-muted: #888888;
+            --border-color: #404040;
+            --gray-light: #555555;
+            --gray-dark: #333333;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--bg-secondary) !important;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        .navbar-light .navbar-nav .nav-link {
+            color: var(--text-primary) !important;
+        }
+
+        .navbar-light .navbar-nav .nav-link:hover {
+            color: var(--primary-light) !important;
+        }
+
+        .navbar-brand .text-dark {
+            color: var(--text-primary) !important;
+        }
+
+        .navbar-brand .text-primary {
+            color: var(--primary) !important;
+        }
+
+        .business-header {
+            background: linear-gradient(135deg, #5a8f26 0%, #7AB730 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .business-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .business-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .business-card h4 {
+            color: var(--text-primary);
+        }
+
+        .business-card p {
+            color: var(--text-secondary);
+        }
+
+        .rating-stars {
+            color: #ffc107;
+            font-size: 1.5rem;
+        }
+
+        .review-card {
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            color: var(--text-primary);
+        }
+
+        .review-card .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-primary);
+        }
+
+        .error {
+            background: rgba(220, 53, 69, 0.2);
+            color: #ff6b6b;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            border: 1px solid #dc3545;
+        }
+
+        /* Formularios */
+        .form-control {
+            background-color: var(--bg-secondary) !important;
+            border-color: var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .form-control:focus {
+            background-color: var(--bg-secondary) !important;
+            border-color: var(--primary) !important;
+            color: var(--text-primary) !important;
+            box-shadow: 0 0 0 0.2rem rgba(122, 183, 48, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted) !important;
+        }
+
+        label {
+            color: var(--text-primary) !important;
+        }
+
+        /* Botones */
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: #000;
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-light);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--gray-dark);
+            border-color: var(--gray-dark);
+            color: var(--text-primary);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #000;
+        }
+
+        /* Textos */
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        .text-dark {
+            color: var(--text-primary) !important;
+        }
+
+        /* Badges */
+        .badge-warning {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        /* Container */
+        .container {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* Links */
+        a {
+            color: var(--primary-light);
+        }
+
+        a:hover {
+            color: var(--primary);
+        }
+
+        /* Spinner */
+        .spinner-border.text-primary {
+            color: var(--primary) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <h3 class="m-0 text-primary">
+                    <span class="text-dark">QUE</span>PARCHE
+                </h3>
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Negocios</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Loading State -->
+    <div id="loading" class="loading">
+        <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Cargando...</span>
+        </div>
+        <p class="mt-3">Cargando información del negocio...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="error" class="container mt-4" style="display: none;">
+        <div class="error">
+            <h5><i class="fa fa-exclamation-triangle"></i> Error</h5>
+            <p id="error-message"></p>
+            <div class="mt-3">
+                <a href="/" class="btn btn-primary mr-2">Volver al Inicio</a>
+                <button onclick="location.reload()" class="btn btn-secondary">Reintentar</button>
+            </div>
+            <div class="mt-3">
+                <small class="text-muted">
+                    <strong>Debug:</strong><br/>
+                    ID del negocio: <span id="debug-id"></span><br/>
+                    URL de la API: <span id="debug-api-url"></span>
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business Content -->
+    <div id="business-content" style="display: none;">
+        <!-- Business Header -->
+        <div class="business-header">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 id="business-name" class="mb-2"></h1>
+                        <p id="business-type" class="mb-2"></p>
+                        <div id="business-rating" class="mb-2"></div>
+                        <p id="business-address" class="mb-0">
+                            <i class="fa fa-map-marker-alt"></i> <span id="address-text"></span>
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-right">
+                        <span id="featured-badge" class="badge badge-warning" style="display: none;">
+                            <i class="fa fa-star"></i> Destacado
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Business Image -->
+            <div id="business-image-container" style="display: none;">
+                <img id="business-image" class="business-image" src="" alt="" />
+            </div>
+
+            <!-- Business Gallery (multiple images) -->
+            <div id="business-gallery" class="mb-4" style="display: none;"></div>
+
+            <!-- Business Info -->
+            <div class="business-card">
+                <h4><i class="fa fa-info-circle text-primary"></i> Información</h4>
+                <div id="business-description" class="mb-3"></div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong><i class="fa fa-clock text-primary"></i> Horario:</strong></p>
+                        <p id="business-schedule">No especificado</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong><i class="fa fa-map-marker-alt text-primary"></i> Ubicación:</strong></p>
+                        <p id="business-location"></p>
+                        <button id="view-map-btn" class="btn btn-sm btn-outline-primary">
+                            <i class="fa fa-map"></i> Ver en Mapa
+                        </button>
+                    </div>
+                </div>
+                <div id="map-embed-container" class="mt-3" style="display:none;">
+                    <div style="width: 100%; height: 360px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
+                        <iframe id="map-embed"
+                                width="100%"
+                                height="100%"
+                                style="border:0;"
+                                loading="lazy"
+                                allowfullscreen
+                                referrerpolicy="no-referrer-when-downgrade"
+                                src="">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div class="business-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4><i class="fa fa-star text-warning"></i> Reseñas</h4>
+                    <span id="reviews-count" class="badge badge-primary"></span>
+                </div>
+                <div id="review-actions" class="mb-3" style="display:none;">
+                    <button id="write-review-btn" class="btn btn-sm btn-primary">
+                        <i class="fa fa-pencil"></i> Dejar Reseña
+                    </button>
+                    <a id="login-to-review" href="/login" class="btn btn-sm btn-outline-secondary" style="display:none;">
+                        Inicia sesión para reseñar
+                    </a>
+                </div>
+                <form id="review-form" class="mb-3" style="display:none;">
+                    <div class="form-row">
+                        <div class="form-group col-md-3 mb-2">
+                            <label class="mb-1">Calificación</label>
+                            <select id="review-rating" class="form-control form-control-sm">
+                                <option value="5">5 estrellas</option>
+                                <option value="4">4 estrellas</option>
+                                <option value="3">3 estrellas</option>
+                                <option value="2">2 estrellas</option>
+                                <option value="1">1 estrella</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-9 mb-2">
+                            <label class="mb-1">Comentario (opcional)</label>
+                            <textarea id="review-comentario" class="form-control" rows="2" placeholder="Cuenta tu experiencia"></textarea>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-success btn-sm mr-2">
+                            <i class="fa fa-paper-plane"></i> Publicar
+                        </button>
+                        <button type="button" id="cancel-review-btn" class="btn btn-secondary btn-sm">Cancelar</button>
+                    </div>
+                    <div id="review-error" class="text-danger mt-2" style="display:none;"></div>
+                </form>
+                <div id="reviews-container">
+                    <p class="text-muted">Cargando reseñas...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Obtener ID del negocio desde la URL
+        function getBusinessIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        // API Base URL
+        const API_BASE_URL = (window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1'))
+            ? 'http://localhost:3000' 
+            : window.location.origin;
+        
+        console.log('API Base URL:', API_BASE_URL);
+        console.log('Window location:', window.location.href);
+
+        // Función para renderizar estrellas
+        function renderStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalf = rating % 1 >= 0.5;
+            let stars = '★'.repeat(fullStars);
+            if (hasHalf) stars += '☆';
+            stars += '☆'.repeat(5 - fullStars - (hasHalf ? 1 : 0));
+            return stars;
+        }
+
+        // Cargar información del negocio
+        async function loadBusiness() {
+            const businessId = getBusinessIdFromUrl();
+            
+            if (!businessId) {
+                showError('No se proporcionó un ID de negocio. Usa: business-detail.html?id=1');
+                return;
+            }
+
+            try {
+                console.log('Cargando negocio con ID:', businessId);
+                console.log('URL completa:', `${API_BASE_URL}/api/v1/businesses/${businessId}`);
+                
+                const response = await fetch(`${API_BASE_URL}/api/v1/businesses/${businessId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('Status de respuesta:', response.status);
+                console.log('Response OK:', response.ok);
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('Error response data:', errorData);
+                    
+                    if (response.status === 404) {
+                        throw new Error(`Negocio con ID ${businessId} no encontrado en la base de datos.`);
+                    } else if (response.status === 500) {
+                        throw new Error('Error del servidor. Verifica que el backend esté funcionando correctamente.');
+                    }
+                    throw new Error(`Error ${response.status}: ${errorData.error || response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log('Datos del negocio recibidos:', data);
+
+                if (data.business) {
+                    displayBusiness(data.business);
+                    loadReviews(businessId);
+                    setupReviewUI(businessId);
+                } else {
+                    console.error('Formato de respuesta inválido:', data);
+                    throw new Error('El servidor no devolvió la información del negocio correctamente.');
+                }
+            } catch (error) {
+                console.error('Error completo al cargar negocio:', error);
+                console.error('Stack:', error.stack);
+                
+                let errorMessage = 'Error al cargar el negocio. ';
+                if (error.message) {
+                    errorMessage += error.message;
+                } else if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    errorMessage += 'No se pudo conectar con el servidor. Verifica que el backend esté ejecutándose en http://localhost:3000';
+                } else {
+                    errorMessage += 'Verifica la consola para más detalles.';
+                }
+                
+                showError(errorMessage);
+            }
+        }
+
+        // Mostrar información del negocio
+        function displayBusiness(business) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('business-content').style.display = 'block';
+
+            // Nombre
+            document.getElementById('business-name').textContent = business.nombre;
+
+            // Tipo
+            document.getElementById('business-type').textContent = business.tipo;
+
+            // Rating
+            if (business.promedio_rating > 0) {
+                const ratingHtml = `
+                    <span class="rating-stars">${renderStars(business.promedio_rating)}</span>
+                    <span class="ml-2">${business.promedio_rating.toFixed(1)} / 5.0</span>
+                `;
+                document.getElementById('business-rating').innerHTML = ratingHtml;
+            } else {
+                document.getElementById('business-rating').innerHTML = '<span class="text-muted">Sin calificaciones aún</span>';
+            }
+
+            // Dirección
+            if (business.address) {
+                document.getElementById('address-text').textContent = business.address;
+                document.getElementById('business-location').textContent = business.address;
+            }
+
+            // Imagen principal
+            if (business.imagen) {
+                const img = document.getElementById('business-image');
+                img.src = business.imagen;
+                img.alt = business.nombre;
+                img.onerror = function() {
+                    console.error('Error cargando imagen:', business.imagen);
+                    this.style.display = 'none';
+                };
+                document.getElementById('business-image-container').style.display = 'block';
+            }
+
+            // Galería de imágenes (imagenes puede ser string JSON o array)
+            try {
+                let images = [];
+                if (business.imagenes) {
+                    images = Array.isArray(business.imagenes)
+                      ? business.imagenes
+                      : JSON.parse(business.imagenes);
+                }
+
+                // Normalizar y quitar duplicados de la principal
+                if (Array.isArray(images) && images.length > 0) {
+                    const normalized = images
+                      .filter(Boolean)
+                      .map((p) => typeof p === 'string' ? p : '')
+                      .filter((p) => p.length > 0);
+                    const unique = Array.from(new Set(normalized));
+
+                    if (unique.length > 0) {
+                        const gallery = document.getElementById('business-gallery');
+
+                        // Construir carousel de Bootstrap con controles
+                        const carouselId = 'businessCarousel';
+                        const indicators = unique.map((_, idx) => `
+                          <li data-target="#${carouselId}" data-slide-to="${idx}" ${idx===0?'class="active"':''}></li>
+                        `).join('');
+                        const items = unique.map((src, idx) => `
+                          <div class="carousel-item ${idx===0?'active':''}">
+                            <img class="d-block w-100 business-image" src="${src}" alt="Imagen ${idx+1}" onerror="this.closest('.carousel').style.display='none'" />
+                          </div>
+                        `).join('');
+
+                        gallery.innerHTML = `
+                          <div id="${carouselId}" class="carousel slide" data-ride="carousel">
+                            <ol class="carousel-indicators">${indicators}</ol>
+                            <div class="carousel-inner">${items}</div>
+                            <a class="carousel-control-prev" href="#${carouselId}" role="button" data-slide="prev">
+                              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                              <span class="sr-only">Anterior</span>
+                            </a>
+                            <a class="carousel-control-next" href="#${carouselId}" role="button" data-slide="next">
+                              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                              <span class="sr-only">Siguiente</span>
+                            </a>
+                          </div>`;
+
+                        gallery.style.display = 'block';
+                    }
+                }
+            } catch (e) {
+                console.warn('No se pudo procesar imagenes del negocio:', e);
+            }
+
+            // Descripción
+            if (business.descripcion) {
+                document.getElementById('business-description').textContent = business.descripcion;
+            } else {
+                document.getElementById('business-description').innerHTML = '<em class="text-muted">Sin descripción disponible</em>';
+            }
+
+            // Horario
+            if (business.horario) {
+                document.getElementById('business-schedule').textContent = business.horario;
+            }
+
+            // Destacado
+            if (business.destacado) {
+                document.getElementById('featured-badge').style.display = 'inline-block';
+            }
+
+            // Botón de mapa
+            if (business.lat && business.lng) {
+                document.getElementById('view-map-btn').onclick = function() {
+                    const url = `https://www.google.com/maps?q=${business.lat},${business.lng}`;
+                    window.open(url, '_blank');
+                };
+                // Mostrar mapa embebido
+                const embed = document.getElementById('map-embed');
+                const embedContainer = document.getElementById('map-embed-container');
+                const q = encodeURIComponent(`${business.lat},${business.lng}`);
+                embed.src = `https://www.google.com/maps?q=${q}&hl=es&z=15&output=embed`;
+                embedContainer.style.display = 'block';
+            } else {
+                document.getElementById('view-map-btn').style.display = 'none';
+            }
+        }
+
+        // Cargar reseñas
+        async function loadReviews(businessId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/reviews/business/${businessId}`);
+                const data = await response.json();
+                const reviews = data.reviews || data || [];
+
+                const container = document.getElementById('reviews-container');
+                const countBadge = document.getElementById('reviews-count');
+
+                countBadge.textContent = `${reviews.length} ${reviews.length === 1 ? 'reseña' : 'reseñas'}`;
+
+                if (reviews.length === 0) {
+                    container.innerHTML = '<p class="text-muted">No hay reseñas aún. ¡Sé el primero en calificar!</p>';
+                } else {
+                    container.innerHTML = reviews.map(review => {
+                        const name = (review && review.User && (review.User.nombre || review.User.email)) || 'Usuario';
+                        const avatarPath = review && review.User && review.User.avatar ? review.User.avatar : '';
+                        const avatarUrl = avatarPath
+                          ? (avatarPath.startsWith('http://') || avatarPath.startsWith('https://')
+                              ? avatarPath
+                              : `${API_BASE_URL}${avatarPath}`)
+                          : '';
+                        return `
+                        <div class="review-card">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex align-items-center">
+                                    ${avatarUrl
+                                      ? `<img src="${avatarUrl}" alt="${name}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:10px;" />`
+                                      : `<i class=\"fa fa-user-circle\" aria-hidden=\"true\" style=\"font-size:28px;margin-right:10px;\"></i>`}
+                                    <div>
+                                        <strong>${name}</strong>
+                                        <span class="rating-stars ml-2">${renderStars(review.rating)}</span>
+                                    </div>
+                                </div>
+                                <small class="text-muted">${new Date(review.createdAt).toLocaleDateString()}</small>
+                            </div>
+                            ${review.comentario ? `<p class="mb-0">${review.comentario}</p>` : ''}
+                        </div>`;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error al cargar reseñas:', error);
+                document.getElementById('reviews-container').innerHTML = 
+                    '<p class="text-danger">Error al cargar las reseñas</p>';
+            }
+        }
+
+        // Configurar UI para reseña rápida inline
+        function setupReviewUI(businessId) {
+            const token = localStorage.getItem('token');
+            const actions = document.getElementById('review-actions');
+            const loginLink = document.getElementById('login-to-review');
+            const writeBtn = document.getElementById('write-review-btn');
+            const form = document.getElementById('review-form');
+            const cancelBtn = document.getElementById('cancel-review-btn');
+            const ratingSel = document.getElementById('review-rating');
+            const comentarioTxt = document.getElementById('review-comentario');
+            const errorBox = document.getElementById('review-error');
+
+            if (!actions || !form) return;
+
+            // Mostrar acciones
+            actions.style.display = 'block';
+            if (!token) {
+                loginLink.style.display = 'inline-block';
+                if (writeBtn) writeBtn.disabled = true;
+                return;
+            } else {
+                loginLink.style.display = 'none';
+                if (writeBtn) writeBtn.disabled = false;
+            }
+
+            if (writeBtn) {
+                writeBtn.onclick = function() {
+                    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+                    errorBox.style.display = 'none';
+                };
+            }
+
+            if (cancelBtn) {
+                cancelBtn.onclick = function() {
+                    form.style.display = 'none';
+                    comentarioTxt.value = '';
+                    ratingSel.value = '5';
+                    errorBox.style.display = 'none';
+                };
+            }
+
+            form.onsubmit = async function(e) {
+                e.preventDefault();
+                errorBox.style.display = 'none';
+                try {
+                    const payload = {
+                        rating: parseInt(ratingSel.value, 10),
+                        comentario: comentarioTxt.value.trim() || undefined
+                    };
+                    const resp = await fetch(`${API_BASE_URL}/api/v1/reviews/business/${businessId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!resp.ok) {
+                        const errData = await resp.json().catch(() => ({}));
+                        throw new Error(errData.error || `Error ${resp.status}`);
+                    }
+                    comentarioTxt.value = '';
+                    ratingSel.value = '5';
+                    form.style.display = 'none';
+                    await loadReviews(businessId);
+                } catch (err) {
+                    errorBox.textContent = err.message || 'Error al publicar la reseña';
+                    errorBox.style.display = 'block';
+                }
+            };
+        }
+
+        // Mostrar error
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error-message').textContent = message;
+            
+            // Agregar información de debug
+            const businessId = getBusinessIdFromUrl();
+            document.getElementById('debug-id').textContent = businessId || 'No proporcionado';
+            document.getElementById('debug-api-url').textContent = `${API_BASE_URL}/api/v1/businesses/${businessId || 'ID'}`;
+        }
+
+        // Cargar cuando la página esté lista
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBusiness();
+        });
+    </script>
+</body>
+</html>
+

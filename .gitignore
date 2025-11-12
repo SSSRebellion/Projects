@@ -1,0 +1,45 @@
+# Node
+node_modules/
+**/node_modules/
+
+# Builds / Bundles
+/dist/
+/build/
+/.next/
+/.nuxt/
+/.svelte-kit/
+
+# Vite / Cache
+/.vite/
+**/.vite/
+/.parcel-cache/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# Env
+.env
+.env.*
+backend/.env
+frontend/.env
+
+# Coverage / Reports
+coverage/
+*.lcov
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Uploads (runtime assets)
+uploads/
+
+# Misc
+*.local
